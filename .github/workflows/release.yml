@@ -1,0 +1,22 @@
+name: Publish APK release
+on:
+  push:
+    paths: ['apk/*.apk']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 2 }
+      - name: Create release from new APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          f=$(git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'apk/*.apk' 2>/dev/null | tail -1)
+          [ -z "$f" ] && f=$(ls apk/*.apk | sort -V | tail -1)
+          v=$(basename "$f" .apk | sed 's/^DNS-//')
+          notes="apk/notes-$v.md"; [ -f "$notes" ] || echo "DNS $v" > "$notes"
+          gh release view "$v" >/dev/null 2>&1 && gh release delete "$v" -y --cleanup-tag
+          gh release create "$v" "$f" --title "DNS $v" --notes-file "$notes" --latest
