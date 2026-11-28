@@ -10,6 +10,7 @@ data class Pal(
     val st1: String, val st2: String, val g1: String, val g2: String, val g3: String,
     val cg1: String, val cg2: String, val raise: String,
     val good: String, val mid: String, val bad: String,
+    val onAcc: String = "#FFFFFF",
 )
 
 object Theme {
@@ -20,10 +21,16 @@ object Theme {
         listOf("لیمویی", "Lime", "青柠"), listOf("نیلی", "Indigo", "靛蓝"), listOf("رز", "Rose", "玫瑰"), listOf("زمردی", "Emerald", "翡翠"),
         listOf("آسمانی", "Sky", "天蓝"), listOf("ارغوانی", "Violet", "紫罗兰"), listOf("زرشکی", "Crimson", "深红"), listOf("نعنایی", "Mint", "薄荷"),
         listOf("سرخابی", "Magenta", "洋红"), listOf("مرجانی", "Coral", "珊瑚"), listOf("نقره‌ای", "Silver", "银色"),
+        listOf("مشکی", "Black", "黑色"), listOf("سفید پررنگ", "Pure white", "纯白"),
+        listOf("مشکی‌قرمز", "Black red", "黑红"), listOf("مشکی‌طلایی", "Black gold", "黑金"), listOf("مشکی‌آبی", "Black blue", "黑蓝"),
+        listOf("مشکی‌سبز", "Black green", "黑绿"), listOf("مشکی‌بنفش", "Black purple", "黑紫"), listOf("مشکی‌فیروزه‌ای", "Black cyan", "黑青"),
+        listOf("قهوه‌ای", "Brown", "棕色"), listOf("شرابی", "Wine", "酒红"), listOf("یاسی", "Lilac", "淡紫"), listOf("زیتونی", "Olive", "橄榄"), listOf("هلویی", "Peach", "桃色"),
     )
     val SWATCH = listOf("#22D3EE", "#A855F7", "#3B82F6", "#22C55E", "#EF4444",
         "#EC4899", "#F97316", "#EAB308", "#14B8A6", "#84CC16", "#6366F1", "#F43F5E", "#10B981",
-        "#0EA5E9", "#8B5CF6", "#DC143C", "#3EE6B0", "#D946EF", "#FF7F6E", "#A1A1AA")
+        "#0EA5E9", "#8B5CF6", "#DC143C", "#3EE6B0", "#D946EF", "#FF7F6E", "#A1A1AA",
+        "#000000", "#FFFFFF", "#EF4444", "#EAB308", "#3B82F6", "#22C55E", "#A855F7", "#22D3EE",
+        "#A0522D", "#9F1239", "#C084FC", "#84A12B", "#FB9B6B")
     val COUNT get() = SWATCH.size
 
     // Accent parts: dark r1, acL, acD, acS / light r1, acL, acD, acS
@@ -49,10 +56,25 @@ object Theme {
         listOf("#D946EF", "#F0ABFC", "#86198F", "#F5D0FE", "#C026D3", "#E879F9", "#86198F", "#A21CAF"), // magenta
         listOf("#FF7F6E", "#FFB4A8", "#B23A2B", "#FFD9D3", "#F0604D", "#FF8E7F", "#9E2F21", "#C4402F"), // coral
         listOf("#A1A1AA", "#E4E4E7", "#52525B", "#D4D4D8", "#71717A", "#A1A1AA", "#3F3F46", "#52525B"), // silver
+        listOf("#F5F5F5", "#FFFFFF", "#A3A3A3", "#D4D4D4", "#F5F5F5", "#FFFFFF", "#A3A3A3", "#D4D4D4"), // 20 black (white accent on pure black)
+        listOf("#111111", "#404040", "#000000", "#000000", "#111111", "#404040", "#000000", "#000000"), // 21 pure white (black accent)
+        listOf("#EF4444", "#FCA5A5", "#B91C1C", "#FECACA", "#EF4444", "#FCA5A5", "#B91C1C", "#FECACA"), // 22 black red
+        listOf("#EAB308", "#FDE047", "#854D0E", "#FEF08A", "#EAB308", "#FDE047", "#854D0E", "#FEF08A"), // 23 black gold
+        listOf("#3B82F6", "#93C5FD", "#1E40AF", "#BFDBFE", "#3B82F6", "#93C5FD", "#1E40AF", "#BFDBFE"), // 24 black blue
+        listOf("#22C55E", "#86EFAC", "#15803D", "#BBF7D0", "#22C55E", "#86EFAC", "#15803D", "#BBF7D0"), // 25 black green
+        listOf("#A855F7", "#D8B4FE", "#6B21A8", "#E9D5FF", "#A855F7", "#D8B4FE", "#6B21A8", "#E9D5FF"), // 26 black purple
+        listOf("#22D3EE", "#67E8F9", "#0E7490", "#A5F3FC", "#22D3EE", "#67E8F9", "#0E7490", "#A5F3FC"), // 27 black cyan
+        listOf("#C2703D", "#E5A87A", "#7A3E17", "#F1CDAF", "#A0522D", "#C98250", "#6B3410", "#8B4513"), // 28 brown
+        listOf("#E11D48", "#FB7185", "#881337", "#FECDD3", "#9F1239", "#E11D48", "#4C0519", "#881337"), // 29 wine
+        listOf("#C084FC", "#E9D5FF", "#7E22CE", "#F3E8FF", "#A855F7", "#C084FC", "#6B21A8", "#9333EA"), // 30 lilac
+        listOf("#A3B83A", "#D4E27A", "#5A6B12", "#E6EEB0", "#6B7F1A", "#94A82B", "#3F4D0A", "#556B2F"), // 31 olive
+        listOf("#FB9B6B", "#FDC9A8", "#C2541F", "#FEE1CF", "#EA7A45", "#FB9B6B", "#9A3D12", "#C2541F"), // 32 peach
     )
+    /** Themes that always use one mode: black ones are always dark, pure white always light. */
+    fun forced(i: Int): Boolean? = when (i) { 20, 22, 23, 24, 25, 26, 27 -> true; 21 -> false; else -> null }
 
     fun index(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("accent", 0).coerceIn(0, COUNT - 1) } catch (_: Throwable) { 0 }
-    fun dark(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getBoolean("dark", true) } catch (_: Throwable) { true }
+    fun dark(ctx: Context) = forced(index(ctx)) ?: try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getBoolean("dark", true) } catch (_: Throwable) { true }
 
     /** Accent color for notifications, radar, etc. */
     fun accent(ctx: Context): Int = try { Color.parseColor(get(index(ctx), dark(ctx)).r1) } catch (_: Throwable) { Color.parseColor("#22D3EE") }
@@ -89,6 +111,10 @@ object Theme {
     fun get(i0: Int, dark: Boolean): Pal {
         val i = i0.coerceIn(0, ACC.size - 1)
         val a = ACC[i]
+        if (i in 20..27 && i != 21) return Pal(a[0], a[1], a[2], a[3], "#000000", "#FFFFFF", "#A3A3A3", "#0A0A0A", "#141414", "#2E2E2E", "#1A1A1A",
+            "#0F0F0F", "#000000", "#000000", "#0C0C0C", "#030303", "#1C1C1C", "#4ADE80", "#FACC15", "#F87171", if (i == 20) "#000000" else "#FFFFFF")
+        if (i == 21) return Pal(a[4], a[5], a[6], a[7], "#FFFFFF", "#000000", "#525252", "#FFFFFF", "#F2F2F2", "#BDBDBD", "#E0E0E0",
+            "#F5F5F5", "#FFFFFF", "#FFFFFF", "#FFFFFF", "#FAFAFA", "#FFFFFF", "#15803D", "#A16207", "#DC2626", "#FFFFFF")
         if (i == 1) { // the old purple palette, unchanged
             return if (dark) Pal(a[0], a[1], a[2], a[3], "#000000", "#FFFFFF", "#B3A3C2", "#0D0714", "#1A0F26", "#3B1F57", "#24132F",
                 "#1E0B2E", "#08030C", "#000000", "#170C22", "#07030B", "#26123A", "#7CFFB2", "#FFD27A", "#FF4D4D")

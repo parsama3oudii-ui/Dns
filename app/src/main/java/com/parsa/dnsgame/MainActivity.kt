@@ -137,21 +137,37 @@ object Net {
     /** Approximate ping: fastest of 3 TCP connects to port 443 (ICMP needs root). */
     fun ping(ip: String): Long = pingStats(ip).first
 
-    /** 5 TCP connects: best time and spread (max-min) to judge stability. */
+    /** 7 TCP connects (first one is a warm-up and is dropped): median time and spread (p80 - min) to judge stability. */
     fun pingStats(ip: String): Pair<Long, Long> {
         val xs = ArrayList<Long>()
-        repeat(5) {
+        repeat(7) { k ->
             try {
                 Socket().use { s ->
+                    s.tcpNoDelay = true
                     val t0 = System.nanoTime()
-                    s.connect(InetSocketAddress(ip, 443), 1500)
-                    xs.add((System.nanoTime() - t0) / 1_000_000)
+                    s.connect(InetSocketAddress(ip, 443), 1200)
+                    val ms = (System.nanoTime() - t0) / 1_000_000
+                    if (k > 0) xs.add(ms)
                 }
-            } catch (_: Exception) {}
+            } catch (_: Exception) { if (k == 1 && xs.isEmpty()) return -1L to 999L }
         }
         if (xs.size < 4) return -1L to 999L
-        return xs.minOrNull()!! to (xs.maxOrNull()!! - xs.minOrNull()!!)
+        xs.sort()
+        val med = xs[xs.size / 2]; val p80 = xs[((xs.size - 1) * 0.8).toInt()]
+        return med to (p80 - xs.first())
     }
+
+    /** Game-server pings are shared by every DNS that returns the same IP, so each IP is measured once per search. */
+    val pingCache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, Long>>()
+    private val pingLocks = java.util.concurrent.ConcurrentHashMap<String, Any>()
+    private fun cachedPing(ip: String): Pair<Long, Long> {
+        pingCache[ip]?.let { return it }
+        val lk = pingLocks.putIfAbsent(ip, Any()) ?: pingLocks[ip]!!
+        synchronized(lk) { return pingCache[ip] ?: pingStats(ip).also { pingCache[ip] = it } }
+    }
+
+    /** Quick check: does this DNS answer at all? Dead resolvers are skipped in under a second. */
+    fun alive(dns: String, domain: String): Boolean = resolve(dns, domain, 900).second != null || resolve(dns, domain, 900).second != null
 
     fun pingOld(ip: String): Long {
         var best = -1L
@@ -170,21 +186,30 @@ object Net {
 
     private fun usable(ip: String) = !ip.startsWith("0.") && !ip.startsWith("127.") && !ip.startsWith("10.10.34.")
 
-    /** Two rounds per domain: counts lost answers and jitter, then pings the game server. */
+    /** Three rounds per domain (first warms the cache, median of the rest), all domains in parallel; then pings the game server. */
     fun test(dns: String, label: String, game: Game): Report {
-        val times = ArrayList<Long>(); var lost = 0; var total = 0
-        val doms = game.domains.map { d ->
-            val a = resolve(dns, d); val b = resolve(dns, d)
-            total += 2
-            listOf(a, b).forEach { if (it.second == null) lost++ else times.add(it.first) }
-            val ip = a.second?.takeIf { usable(it) } ?: b.second?.takeIf { usable(it) }
-            val ms = listOf(a.first, b.first).filter { it >= 0 }.minOrNull() ?: -1L
-            val ps = if (ip != null) pingStats(ip) else (-1L to 999L)
-            DomainRes(d, ms, ip, ps.first, ps.second)
+        val times = java.util.Collections.synchronizedList(ArrayList<Long>())
+        val lost = java.util.concurrent.atomic.AtomicInteger(0); val total = java.util.concurrent.atomic.AtomicInteger(0)
+        val futs = game.domains.map { d ->
+            testPool.submit(java.util.concurrent.Callable {
+                val rs = (0 until 3).map { resolve(dns, d, 1200) }
+                total.addAndGet(3)
+                rs.forEach { if (it.second == null) lost.incrementAndGet() }
+                rs.drop(1).filter { it.second != null }.forEach { times.add(it.first) }
+                val ip = rs.firstNotNullOfOrNull { it.second?.takeIf { x -> usable(x) } }
+                val ok = rs.drop(1).filter { it.first >= 0 && it.second != null }.map { it.first }.sorted()
+                val ms = if (ok.isNotEmpty()) ok[ok.size / 2] else rs.filter { it.first >= 0 }.minOfOrNull { it.first } ?: -1L
+                val ps = if (ip != null) cachedPing(ip) else (-1L to 999L)
+                DomainRes(d, ms, ip, ps.first, ps.second)
+            })
         }
-        val jit = if (times.size < 2) 0.0 else times.zipWithNext { x, y -> kotlin.math.abs(x - y).toDouble() }.average()
-        return Report(dns, label, doms, 100 * lost / total, jit)
+        val doms = futs.map { try { it.get(20, java.util.concurrent.TimeUnit.SECONDS) } catch (_: Throwable) { DomainRes("", -1, null, -1, 999) } }
+            .mapIndexed { i, r -> if (r.domain.isEmpty()) r.copy(domain = game.domains[i]) else r }
+        val ts = synchronized(times) { times.toList() }
+        val jit = if (ts.size < 2) 0.0 else ts.zipWithNext { x, y -> kotlin.math.abs(x - y).toDouble() }.average()
+        return Report(dns, label, doms, if (total.get() == 0) 100 else 100 * lost.get() / total.get(), jit)
     }
+    private val testPool: java.util.concurrent.ExecutorService = java.util.concurrent.Executors.newCachedThreadPool()
 
     @Volatile private var csv: List<Array<String>>? = null
 
@@ -217,7 +242,7 @@ class MainActivity : Activity() {
     private fun palette() {
         val t = Theme.get(ACCENT, DARK)
         R1 = c(t.r1); AC_L = c(t.acL); AC_D = c(t.acD); AC_S = c(t.acS)
-        ON_ACC = c("#FFFFFF")
+        ON_ACC = c(t.onAcc)
         BG = c(t.bg); FG = c(t.fg); GREY = c(t.grey)
         CARD = c(t.card); CH = c(t.ch)
         ST1 = c(t.st1); ST2 = c(t.st2)
@@ -227,7 +252,7 @@ class MainActivity : Activity() {
     }
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
-        const val WHATS_NEW = "• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
+        const val WHATS_NEW = "• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
     private var fontR: Typeface? = null
@@ -286,7 +311,7 @@ class MainActivity : Activity() {
     private fun buildUi(savedInstanceState: Bundle?) {
         val p = getSharedPreferences("s", MODE_PRIVATE)
         ACCENT = p.getInt("accent", 0).coerceIn(0, Theme.COUNT - 1)
-        LANG = p.getInt("lang", 0); MAX_PING = p.getLong("max", 150L); DNS_COUNT = p.getInt("count", 50); USE_PUBLIC = p.getBoolean("pub", true); DARK = p.getBoolean("dark", true); palette(); COUNTRY = (p.getString("cc", "ir") ?: "ir").takeIf { c -> COUNTRIES.any { it.first == c } } ?: "ir"; IP_MODE = p.getInt("ipm", 0)
+        LANG = p.getInt("lang", 0); MAX_PING = p.getLong("max", 150L); DNS_COUNT = p.getInt("count", 50); USE_PUBLIC = p.getBoolean("pub", true); DARK = p.getBoolean("dark", true); ACCENT = p.getInt("accent", 0).coerceIn(0, Theme.COUNT - 1); Theme.forced(ACCENT)?.let { DARK = it }; palette(); COUNTRY = (p.getString("cc", "ir") ?: "ir").takeIf { c -> COUNTRIES.any { it.first == c } } ?: "ir"; IP_MODE = p.getInt("ipm", 0)
         val vazir = try { Typeface.createFromAsset(assets, "fonts/Vazirmatn-Bold.ttf") } catch (_: Throwable) { Typeface.createFromAsset(assets, "vazir_bold.ttf") }
         fontR = try { Typeface.createFromAsset(assets, "fonts/Vazirmatn-Regular.ttf") } catch (_: Throwable) { null }
         font = vazir
@@ -335,6 +360,9 @@ class MainActivity : Activity() {
         infoBox.addView(offBtn, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
         root.addView(infoBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
 
+        netTv = text("", 12.5f, FG).apply { gravity = Gravity.CENTER; background = outline(); setPadding(dp(12), dp(8), dp(12), dp(8)) }
+        root.addView(netTv, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        paintNet(); watchNet()
         root.addView(text(T("بازی:", "Game:", "游戏："), 13f, GREY).apply { setPadding(0, dp(14), 0, 0) })
         val gs = HorizontalScrollView(this); val gl = LinearLayout(this); gs.addView(gl)
         GAMES.forEachIndexed { i, g ->
@@ -533,7 +561,7 @@ class MainActivity : Activity() {
             while (true) { val p = q.poll() ?: break
                 var d = ProxyVpnService.delay(this@MainActivity, p); if (d <= 0) d = -1
                 ui.post { pingOf[p.config] = d; drawProfiles()
-                    if (left.decrementAndGet() == 0) { testing.remove(wg); sortByDelay(wg)
+                    if (left.decrementAndGet() == 0) { testing.remove(wg); sortByDelay(wg); paintDelBad()
                         val bad = l.count { pingOf[it.config] == -1L }
                         UiKit.toastMake(this@MainActivity, T("تست تموم شد: ${l.size - bad} سالم، $bad خراب", "Done: ${l.size - bad} ok, $bad dead", "完成：${l.size - bad} 可用，$bad 不可用"), Toast.LENGTH_LONG).show() } } }
         }.start() }
@@ -587,6 +615,7 @@ class MainActivity : Activity() {
         wrow.addView(testAllBtn(true), LinearLayout.LayoutParams(dp(118), dp(38)))
         w.addView(secTitle("apps", T("سرورها", "Servers", "服务器")))
         w.addView(wrow, LinearLayout.LayoutParams(-1, -2))
+        w.addView(delBadBtn(true), LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(6) })
         wgBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         w.addView(wgBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
 
@@ -608,6 +637,7 @@ class MainActivity : Activity() {
         cfgHead = drawer(false); cr.addView(cfgHead, LinearLayout.LayoutParams(0, -2, 1f))
         cr.addView(testAllBtn(false), LinearLayout.LayoutParams(dp(118), dp(38)))
         c.addView(cr, LinearLayout.LayoutParams(-1, -2))
+        c.addView(delBadBtn(false), LinearLayout.LayoutParams(-1, dp(40)).apply { topMargin = dp(6) })
         profBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         c.addView(profBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         drawProfiles()
@@ -638,8 +668,31 @@ class MainActivity : Activity() {
     }
 
     private fun drawProfiles() {
-        drawList(wgBox, true); drawList(profBox, false); paintToggles(); paintHeads()
+        drawList(wgBox, true); drawList(profBox, false); paintToggles(); paintHeads(); paintDelBad()
     }
+
+    private val delBad = HashMap<Boolean, TextView>()
+    private fun badOf(wg: Boolean) = Profiles.all(this).filter { (it.kind == "WireGuard") == wg && pingOf[it.config] == -1L }
+    private fun paintDelBad() {
+        delBad.forEach { (wg, v) -> try { val n = badOf(wg).size
+            v.visibility = if (n > 0 && wg !in testing) View.VISIBLE else View.GONE
+            v.text = ico("close", T("حذف همهٔ خراب‌ها ($n)", "Remove all dead ($n)", "删除全部不可用 ($n)"), BAD, 12.5f) } catch (_: Throwable) {} }
+    }
+    private fun delBadBtn(wg: Boolean): TextView = chipV(ico("close", "", BAD, 12.5f)) {
+        val bad = badOf(wg); if (bad.isEmpty()) return@chipV
+        android.app.AlertDialog.Builder(this)
+            .setMessage(T("${bad.size} مورد خراب حذف بشه؟", "Remove ${bad.size} dead servers?", "删除 ${bad.size} 个不可用的服务器？"))
+            .setPositiveButton(T("حذف", "Remove", "删除")) { _, _ ->
+                try {
+                    val act = ProxyVpnService.active
+                    val keys = bad.filter { it.name != act }.map { it.config }.toSet()
+                    Profiles.save(this, Profiles.all(this).filter { it.config !in keys })
+                    keys.forEach { pingOf.remove(it) }
+                    drawProfiles()
+                    UiKit.toastMake(this, T("${keys.size} مورد خراب حذف شد", "${keys.size} removed", "已删除 ${keys.size} 个"), Toast.LENGTH_SHORT).show()
+                } catch (_: Throwable) {}
+            }.setNegativeButton(T("نه", "Cancel", "取消"), null).show()
+    }.also { it.visibility = View.GONE; delBad[wg] = it }
 
     private fun drawList(box: LinearLayout?, wg: Boolean) {
         val b = box ?: return
@@ -845,7 +898,7 @@ class MainActivity : Activity() {
                     android.widget.FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
                 fr.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(lighten(sw), sw, darken(sw))).apply { shape = GradientDrawable.OVAL; setStroke(dp(1), Color.argb(70, 255, 255, 255)) }
                     elevation = if (sel) dp(6).toFloat() else dp(2).toFloat() }, android.widget.FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
-                if (sel) fr.addView(ImageView(this).apply { setImageDrawable(IconDrawable("check", Color.WHITE)); elevation = dp(7).toFloat(); setPadding(dp(7), dp(7), dp(7), dp(7)) },
+                if (sel) fr.addView(ImageView(this).apply { setImageDrawable(IconDrawable("check", if (hex == "#FFFFFF") Color.BLACK else Color.WHITE)); elevation = dp(7).toFloat(); setPadding(dp(7), dp(7), dp(7), dp(7)) },
                     android.widget.FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
                 col.addView(fr, LinearLayout.LayoutParams(dp(44), dp(44)))
                 col.addView(text(Theme.NAMES.getOrNull(i)?.getOrNull(LANG.coerceIn(0, 2)) ?: "", 10f, if (sel) FG else GREY).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, 0) })
@@ -1209,7 +1262,7 @@ class MainActivity : Activity() {
         } catch (_: Throwable) {}
     }
     override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleIntent(intent) }
-    override fun onDestroy() { try { speedCancel(false) } catch (_: Throwable) {}; try { ui.removeCallbacksAndMessages(null); pulseAnim?.cancel(); spPulseAnim?.cancel() } catch (_: Throwable) {}; super.onDestroy() }
+    override fun onDestroy() { try { netCb?.let { (getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager).unregisterNetworkCallback(it) }; netCb = null } catch (_: Throwable) {}; try { speedCancel(false) } catch (_: Throwable) {}; try { ui.removeCallbacksAndMessages(null); pulseAnim?.cancel(); spPulseAnim?.cancel() } catch (_: Throwable) {}; super.onDestroy() }
 
     private var tickN = 0
     private fun tick() {
@@ -1258,7 +1311,7 @@ class MainActivity : Activity() {
     private fun paint() {
         if (::radar.isInitialized && !running) setGo(false)
         gameBtns.forEachIndexed { i, b -> b.background = if (i == game) accent(12) else outline(); b.setTextColor(if (i == game) ON_ACC else FG) }
-        paintInfo()
+        paintInfo(); paintNet()
     }
 
     private fun paintInfo() {
@@ -1347,14 +1400,15 @@ class MainActivity : Activity() {
             BUILTIN.filter { it.second in GLOBAL }.forEach { list.putIfAbsent(it.first, it.second) }
             if (cancel || gen != my) return@Thread
             val done = AtomicInteger(0); progDone = 0; progTotal = list.size
-            val pool = Executors.newFixedThreadPool(10); curPool = pool
+            Net.pingCache.clear()
+            val pool = Executors.newFixedThreadPool(14); curPool = pool
             val all = live
             list.forEach { (ip, label) ->
                 pool.execute {
                     if (cancel || gen != my) return@execute
                     say2(T("در حال تست: ", "Testing: ", "正在测试：") + "$ip · $label")
-                    val r = Net.test(ip, label, g)
-                    if (!cancel && gen == my) { all.add(r); progDone = done.get() + 1; say2("${done.incrementAndGet()} / ${list.size} · $ip · $label") }
+                    val r = if (Net.alive(ip, g.domains.first())) Net.test(ip, label, g) else Report(ip, label, g.domains.map { DomainRes(it, -1, null, -1, 999) }, 100, 0.0)
+                    if (!cancel && gen == my) { if (r.okCount > 0) all.add(r); progDone = done.get() + 1; say2("${done.incrementAndGet()} / ${list.size} · $ip · $label") }
                 }
             }
             pool.shutdown()
@@ -1383,16 +1437,49 @@ class MainActivity : Activity() {
         } catch (_: Throwable) {}
     }
 
-    private fun netKey(): String = try {
+    /** The real network under any VPN: Wi-Fi, or mobile data with its operator. */
+    private fun underlying(): android.net.NetworkCapabilities? = try {
         val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
-        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        val nets = cm.allNetworks.mapNotNull { cm.getNetworkCapabilities(it) }.filter { !it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_VPN) && it.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) }
+        nets.firstOrNull { it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) } ?: nets.firstOrNull { it.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) } ?: nets.firstOrNull()
+    } catch (_: Throwable) { null }
+    private fun operator(): String = try { ((getSystemService(TELEPHONY_SERVICE) as android.telephony.TelephonyManager).networkOperatorName ?: "").trim() } catch (_: Throwable) { "" }
+    private fun opFa(op: String): String { val o = op.lowercase(); return when {
+        "irancell" in o || "mtn" in o -> "ایرانسل"; "mci" in o || "hamrah" in o || "ir-mci" in o -> "همراه اول"; "rightel" in o -> "رایتل"; "shatel" in o -> "شاتل موبایل"; else -> op } }
+    private fun netKey(): String = try {
+        val caps = underlying()
         when {
             caps == null -> "none"
             caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile_" + ((getSystemService(TELEPHONY_SERVICE) as android.telephony.TelephonyManager).networkOperatorName ?: "")
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile_" + operator()
             else -> "other"
         }
     } catch (_: Throwable) { "other" }
+    private fun netLabel(): CharSequence {
+        val caps = underlying()
+        val (k, t) = when {
+            caps == null -> "globe" to T("بدون اینترنت", "No internet", "无网络")
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "globe" to T("وای‌فای", "Wi-Fi", "Wi-Fi")
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "globe" to (T("اینترنت همراه", "Mobile data", "移动数据") + operator().takeIf { it.isNotEmpty() }?.let { " · " + (if (LANG == 0) opFa(it) else it) }.orEmpty())
+            else -> "globe" to T("شبکهٔ دیگه", "Other network", "其他网络")
+        }
+        return ico(k, T("شبکهٔ فعلی: ", "Network: ", "当前网络：") + t, R1, 12.5f)
+    }
+    private var netTv: TextView? = null
+    private var netCb: android.net.ConnectivityManager.NetworkCallback? = null
+    private fun paintNet() { try { netTv?.text = netLabel() } catch (_: Throwable) {} }
+    private fun watchNet() {
+        try {
+            if (netCb != null) return
+            val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+            val cb = object : android.net.ConnectivityManager.NetworkCallback() {
+                override fun onAvailable(n: android.net.Network) { ui.postDelayed({ paintNet() }, 300) }
+                override fun onLost(n: android.net.Network) { ui.postDelayed({ paintNet() }, 300) }
+                override fun onCapabilitiesChanged(n: android.net.Network, c: android.net.NetworkCapabilities) { ui.post { paintNet() } }
+            }
+            cm.registerNetworkCallback(android.net.NetworkRequest.Builder().build(), cb); netCb = cb
+        } catch (_: Throwable) {}
+    }
 
     private fun verdict(r: Report): Pair<String, Int> = when {
         r.bestPing < 70 && r.pingJit <= 15 -> T("خیلی قوی", "Very strong", "非常强") to GOOD
