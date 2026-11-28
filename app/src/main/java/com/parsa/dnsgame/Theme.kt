@@ -1,0 +1,106 @@
+package com.parsa.dnsgame
+
+import android.content.Context
+import android.graphics.Color
+
+/** A full color set for one accent + dark/light. All values are "#RRGGBB" strings. */
+data class Pal(
+    val r1: String, val acL: String, val acD: String, val acS: String,
+    val bg: String, val fg: String, val grey: String, val card: String, val ch: String,
+    val st1: String, val st2: String, val g1: String, val g2: String, val g3: String,
+    val cg1: String, val cg2: String, val raise: String,
+    val good: String, val mid: String, val bad: String,
+)
+
+object Theme {
+    /** 0 Cyan (default), 1 Purple (old), 2 Blue, 3 Green, 4 Red, then the extra accents (5+). Order must never change (saved by index). */
+    val NAMES = listOf(
+        listOf("فیروزه‌ای", "Cyan", "青色"), listOf("بنفش", "Purple", "紫色"), listOf("آبی", "Blue", "蓝色"), listOf("سبز", "Green", "绿色"), listOf("قرمز", "Red", "红色"),
+        listOf("صورتی", "Pink", "粉色"), listOf("نارنجی", "Orange", "橙色"), listOf("طلایی", "Gold", "金色"), listOf("سبزآبی", "Teal", "蓝绿"),
+        listOf("لیمویی", "Lime", "青柠"), listOf("نیلی", "Indigo", "靛蓝"), listOf("رز", "Rose", "玫瑰"), listOf("زمردی", "Emerald", "翡翠"),
+        listOf("آسمانی", "Sky", "天蓝"), listOf("ارغوانی", "Violet", "紫罗兰"), listOf("زرشکی", "Crimson", "深红"), listOf("نعنایی", "Mint", "薄荷"),
+        listOf("سرخابی", "Magenta", "洋红"), listOf("مرجانی", "Coral", "珊瑚"), listOf("نقره‌ای", "Silver", "银色"),
+    )
+    val SWATCH = listOf("#22D3EE", "#A855F7", "#3B82F6", "#22C55E", "#EF4444",
+        "#EC4899", "#F97316", "#EAB308", "#14B8A6", "#84CC16", "#6366F1", "#F43F5E", "#10B981",
+        "#0EA5E9", "#8B5CF6", "#DC143C", "#3EE6B0", "#D946EF", "#FF7F6E", "#A1A1AA")
+    val COUNT get() = SWATCH.size
+
+    // Accent parts: dark r1, acL, acD, acS / light r1, acL, acD, acS
+    private val ACC = listOf(
+        listOf("#22D3EE", "#67E8F9", "#0E7490", "#A5F3FC", "#0891B2", "#22D3EE", "#0E7490", "#0E7490"),
+        listOf("#A855F7", "#D8B4FE", "#6B21A8", "#E9D5FF", "#7C3AED", "#A78BFA", "#5B21B6", "#6D28D9"),
+        listOf("#3B82F6", "#93C5FD", "#1E40AF", "#BFDBFE", "#2563EB", "#60A5FA", "#1E40AF", "#1D4ED8"),
+        listOf("#22C55E", "#86EFAC", "#15803D", "#BBF7D0", "#16A34A", "#4ADE80", "#166534", "#15803D"),
+        listOf("#EF4444", "#FCA5A5", "#B91C1C", "#FECACA", "#DC2626", "#F87171", "#991B1B", "#B91C1C"),
+        // extras
+        listOf("#EC4899", "#F9A8D4", "#9D174D", "#FBCFE8", "#DB2777", "#F472B6", "#9D174D", "#BE185D"), // pink
+        listOf("#F97316", "#FDBA74", "#9A3412", "#FED7AA", "#EA580C", "#FB923C", "#9A3412", "#C2410C"), // orange
+        listOf("#EAB308", "#FDE047", "#854D0E", "#FEF08A", "#CA8A04", "#FACC15", "#854D0E", "#A16207"), // gold
+        listOf("#14B8A6", "#5EEAD4", "#115E59", "#99F6E4", "#0D9488", "#2DD4BF", "#115E59", "#0F766E"), // teal
+        listOf("#84CC16", "#BEF264", "#3F6212", "#D9F99D", "#65A30D", "#A3E635", "#3F6212", "#4D7C0F"), // lime
+        listOf("#6366F1", "#A5B4FC", "#3730A3", "#C7D2FE", "#4F46E5", "#818CF8", "#3730A3", "#4338CA"), // indigo
+        listOf("#F43F5E", "#FDA4AF", "#9F1239", "#FECDD3", "#E11D48", "#FB7185", "#9F1239", "#BE123C"), // rose
+        listOf("#10B981", "#6EE7B7", "#065F46", "#A7F3D0", "#059669", "#34D399", "#065F46", "#047857"), // emerald
+        listOf("#0EA5E9", "#7DD3FC", "#075985", "#BAE6FD", "#0284C7", "#38BDF8", "#075985", "#0369A1"), // sky
+        listOf("#8B5CF6", "#C4B5FD", "#5B21B6", "#DDD6FE", "#7C3AED", "#A78BFA", "#4C1D95", "#6D28D9"), // violet
+        listOf("#DC143C", "#F87189", "#8B0A24", "#FBC4CF", "#C0102F", "#EF4F6B", "#7F0920", "#A00D29"), // crimson
+        listOf("#3EE6B0", "#9AF5D6", "#0F7A5A", "#C9FBEA", "#14A97F", "#4FE3B4", "#0B6B4E", "#0F8A66"), // mint
+        listOf("#D946EF", "#F0ABFC", "#86198F", "#F5D0FE", "#C026D3", "#E879F9", "#86198F", "#A21CAF"), // magenta
+        listOf("#FF7F6E", "#FFB4A8", "#B23A2B", "#FFD9D3", "#F0604D", "#FF8E7F", "#9E2F21", "#C4402F"), // coral
+        listOf("#A1A1AA", "#E4E4E7", "#52525B", "#D4D4D8", "#71717A", "#A1A1AA", "#3F3F46", "#52525B"), // silver
+    )
+
+    fun index(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("accent", 0).coerceIn(0, COUNT - 1) } catch (_: Throwable) { 0 }
+    fun dark(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getBoolean("dark", true) } catch (_: Throwable) { true }
+
+    /** Accent color for notifications, radar, etc. */
+    fun accent(ctx: Context): Int = try { Color.parseColor(get(index(ctx), dark(ctx)).r1) } catch (_: Throwable) { Color.parseColor("#22D3EE") }
+
+    private fun hex(c: Int) = String.format("#%06X", 0xFFFFFF and c)
+    /** Mix [a] toward [b] by f (0..1). */
+    private fun mix(a: String, b: String, f: Float): String {
+        val x = Color.parseColor(a); val y = Color.parseColor(b)
+        fun ch(s: Int) = (((x shr s) and 0xff) * (1 - f) + ((y shr s) and 0xff) * f).toInt().coerceIn(0, 255)
+        return hex((ch(16) shl 16) or (ch(8) shl 8) or ch(0))
+    }
+
+    /** Palette tinted by the accent: base surfaces mixed with a little of the accent hue. */
+    private fun tinted(a: List<String>, dark: Boolean): Pal {
+        return if (dark) {
+            val h = a[0]
+            Pal(a[0], a[1], a[2], a[3],
+                mix("#05060A", h, 0.03f), "#F1F5F9", "#9CA3AF", mix("#0B0D14", h, 0.07f), mix("#11131C", h, 0.10f),
+                mix("#151824", h, 0.28f), mix("#0E1018", h, 0.14f),
+                mix("#0A0C14", h, 0.14f), mix("#06070C", h, 0.05f), "#05060A",
+                mix("#0E1018", h, 0.09f), mix("#06070C", h, 0.04f), mix("#141724", h, 0.16f),
+                "#4ADE80", "#FACC15", "#F87171")
+        } else {
+            val h = a[4]
+            Pal(a[4], a[5], a[6], a[7],
+                mix("#F6F7FA", h, 0.04f), "#0B1220", "#475569", "#FFFFFF", mix("#F1F3F7", h, 0.08f),
+                mix("#D7DCE4", h, 0.25f), mix("#E6E9EF", h, 0.12f),
+                mix("#E8ECF2", h, 0.14f), mix("#F6F7FA", h, 0.04f), "#FFFFFF",
+                "#FFFFFF", mix("#F4F6F9", h, 0.05f), "#FFFFFF",
+                "#15803D", "#A16207", "#DC2626")
+        }
+    }
+
+    fun get(i0: Int, dark: Boolean): Pal {
+        val i = i0.coerceIn(0, ACC.size - 1)
+        val a = ACC[i]
+        if (i == 1) { // the old purple palette, unchanged
+            return if (dark) Pal(a[0], a[1], a[2], a[3], "#000000", "#FFFFFF", "#B3A3C2", "#0D0714", "#1A0F26", "#3B1F57", "#24132F",
+                "#1E0B2E", "#08030C", "#000000", "#170C22", "#07030B", "#26123A", "#7CFFB2", "#FFD27A", "#FF4D4D")
+            else Pal(a[4], a[5], a[6], a[7], "#F8F4FD", "#160A22", "#66587A", "#FFFFFF", "#EFE6FB", "#DCC9F5", "#E9DDF8",
+                "#EADCFB", "#F8F4FD", "#FFFFFF", "#FFFFFF", "#F4ECFD", "#FFFFFF", "#13945A", "#B57D00", "#D92B2B")
+        }
+        if (i >= 5) return try { tinted(a, dark) } catch (_: Throwable) { get(0, dark) }
+        return if (dark) Pal(a[0], a[1], a[2], a[3], "#05070D", "#F1F5F9", "#94A3B8", "#0B1220", "#111A2E", "#12324A", "#0C1A2B",
+            "#0B1E33", "#060A14", "#05070D", "#0E1828", "#060A14", "#13243D", "#4ADE80", "#FACC15", "#F87171")
+        else if (i == 0) Pal(a[4], a[5], a[6], a[7], "#F1F7FB", "#0B1220", "#475569", "#FFFFFF", "#E6F4F8", "#BAE6F0", "#DDF1F6",
+            "#D5F1F8", "#F1F7FB", "#FFFFFF", "#FFFFFF", "#EEF8FB", "#FFFFFF", "#15803D", "#A16207", "#DC2626")
+        else Pal(a[4], a[5], a[6], a[7], "#F5F7FA", "#0B1220", "#475569", "#FFFFFF", "#EEF2F7", "#CBD5E1", "#E2E8F0",
+            "#E2E8F0", "#F5F7FA", "#FFFFFF", "#FFFFFF", "#F1F5F9", "#FFFFFF", "#15803D", "#A16207", "#DC2626")
+    }
+}

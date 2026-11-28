@@ -1,0 +1,1470 @@
+package com.parsa.dnsgame
+
+import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
+import android.net.VpnService
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.View
+import android.widget.*
+import java.net.DatagramPacket
+import java.net.DatagramSocket
+import java.net.HttpURLConnection
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.net.URL
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.random.Random
+
+@Volatile var LANG = 0
+fun T(fa: String, en: String, zh: String) = when (LANG) { 1 -> en; 2 -> zh; else -> fa }
+@Volatile var MAX_PING = 150L
+@Volatile var DNS_COUNT = 50
+@Volatile var USE_PUBLIC = true
+@Volatile var COUNTRY = "ir"
+@Volatile var IP_MODE = 0
+val COUNTRIES = listOf(
+    Triple("ir", "🇮🇷", listOf("ایران", "Iran", "伊朗")),
+)
+val OPENDNS = listOf(
+    "208.67.222.222" to "OpenDNS", "208.67.220.220" to "OpenDNS",
+    "208.67.222.220" to "OpenDNS", "208.67.220.222" to "OpenDNS",
+    "208.67.222.123" to "OpenDNS FamilyShield", "208.67.220.123" to "OpenDNS FamilyShield",
+    "208.67.222.2" to "OpenDNS Sandbox", "208.67.220.2" to "OpenDNS Sandbox",
+)
+val GLOBAL = setOf("Cloudflare", "Google", "Quad9", "OpenDNS", "AdGuard", "Control D", "CleanBrowsing", "Yandex", "Level3", "UltraDNS")
+
+data class Game(val fa: String, val en: String, val zh: String, val domains: List<String>) { val name get() = T(fa, en, zh) }
+
+val GAMES = listOf(
+    Game("پابجی موبایل", "PUBG Mobile", "和平精英/PUBG M", listOf("pubgmobile.com", "www.pubgmobile.com", "pubgmobile.proximabeta.com")),
+    Game("کالاف دیوتی موبایل", "COD Mobile", "使命召唤手游", listOf("callofduty.com", "profile.callofduty.com", "s.activision.com")),
+    Game("کلش", "Clash of Clans", "部落冲突", listOf("supercell.com", "clashofclans.com", "gamea.clashofclans.com")),
+    Game("ماینکرافت", "Minecraft", "我的世界", listOf("minecraft.net", "mojang.com", "xboxlive.com")),
+    Game("روبلاکس", "Roblox", "罗布乐思", listOf("roblox.com", "setup.rbxcdn.com", "apis.roblox.com")),
+    Game("ای‌فوتبال", "eFootball", "eFootball", listOf("www.konami.com", "konami.com")),
+)
+
+val BUILTIN = listOf(
+    "178.22.122.100" to "Shecan", "185.51.200.2" to "Shecan",
+    "78.157.42.100" to "Electro", "78.157.42.101" to "Electro",
+    "10.202.10.10" to "Radar Game", "10.202.10.11" to "Radar Game",
+    "10.202.10.202" to "403", "10.202.10.102" to "403",
+    "185.55.226.26" to "Begzar", "185.55.225.25" to "Begzar",
+    "5.202.100.100" to "Pishgaman", "5.202.100.101" to "Pishgaman",
+    "85.15.1.14" to "Shatel", "85.15.1.15" to "Shatel",
+    "178.22.122.101" to "Shecan Pro", "185.51.200.1" to "Shecan Pro",
+    "10.10.34.35" to "IR Gaming", "10.10.34.36" to "IR Gaming",
+    "185.231.182.126" to "IR Gaming", "37.152.182.112" to "IR Gaming",
+    "217.218.155.155" to "TCI", "217.218.127.127" to "TCI",
+    "2.188.21.130" to "TCI", "2.188.21.131" to "TCI",
+    "194.104.158.48" to "Server.ir", "194.104.158.78" to "Server.ir",
+    "172.29.0.100" to "Hostiran", "172.29.2.100" to "Hostiran",
+    "87.107.110.109" to "IR", "87.107.110.110" to "IR",
+    "1.1.1.1" to "Cloudflare", "1.0.0.1" to "Cloudflare",
+    "8.8.8.8" to "Google", "8.8.4.4" to "Google",
+    "9.9.9.9" to "Quad9", "149.112.112.112" to "Quad9",
+    "208.67.222.222" to "OpenDNS", "208.67.220.220" to "OpenDNS",
+    "94.140.14.14" to "AdGuard", "94.140.15.15" to "AdGuard",
+    "76.76.2.0" to "Control D", "76.76.10.0" to "Control D",
+    "185.228.168.9" to "CleanBrowsing", "77.88.8.8" to "Yandex", "77.88.8.1" to "Yandex",
+    "4.2.2.4" to "Level3", "4.2.2.2" to "Level3", "156.154.70.1" to "UltraDNS",
+)
+
+data class DomainRes(val domain: String, val dnsMs: Long, val ip: String?, val ping: Long, val pingJit: Long = 0)
+data class Report(val dns: String, val label: String, val doms: List<DomainRes>, val loss: Int, val jitter: Double) {
+    val okCount get() = doms.count { it.ip != null }
+    val strong get() = okCount == doms.size && loss <= 17
+    val dnsAvg get() = doms.filter { it.dnsMs >= 0 }.map { it.dnsMs }.average().takeIf { !it.isNaN() } ?: -1.0
+    val bestPing get() = doms.filter { it.ping >= 0 }.minOfOrNull { it.ping } ?: -1L
+    val pingJit get() = doms.filter { it.ping >= 0 }.minByOrNull { it.ping }?.pingJit ?: 999L
+    val stable get() = strong && bestPing in 0 until MAX_PING && pingJit <= 60 && jitter <= 80
+    val score get() = if (okCount == 0) 1e9 else (if (bestPing < 0) 900.0 else bestPing.toDouble()) + dnsAvg / 4 + jitter + pingJit * 1.5 + loss * 5 + (doms.size - okCount) * 100
+}
+
+object Net {
+    private val IPV4 = Regex("""^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$""")
+    fun isIp6(s: String) = s.contains(':') && s.length <= 39 && Regex("^[0-9a-fA-F:]+$").matches(s)
+    fun okMode(s: String) = isIp(s)
+    fun isIp(s: String) = IPV4.matchEntire(s)?.groupValues?.drop(1)?.all { it.toInt() in 0..255 } == true
+
+    /** UDP A query through [server]. Returns (ms, first IPv4) or (-1, null). */
+    fun resolve(server: String, domain: String, timeoutMs: Int = 1500): Pair<Long, String?> {
+        return try {
+            val id = Random.nextInt(0, 65535)
+            val q = ArrayList<Byte>()
+            fun b(v: Int) = q.add(v.toByte())
+            b(id shr 8); b(id and 0xff); b(0x01); b(0x00); b(0); b(1); b(0); b(0); b(0); b(0); b(0); b(0)
+            for (p in domain.split(".")) { b(p.length); p.forEach { b(it.code) } }
+            b(0); b(0); b(1); b(0); b(1)
+            val data = q.toByteArray()
+            DatagramSocket().use { s ->
+                s.soTimeout = timeoutMs
+                val t0 = System.nanoTime()
+                s.send(DatagramPacket(data, data.size, InetAddress.getByName(server), 53))
+                val buf = ByteArray(1024)
+                repeat(4) {
+                    val p = DatagramPacket(buf, buf.size); s.receive(p)
+                    val rid = ((buf[0].toInt() and 0xff) shl 8) or (buf[1].toInt() and 0xff)
+                    if (rid != id) return@repeat
+                    val ms = (System.nanoTime() - t0) / 1_000_000
+                    val rcode = buf[3].toInt() and 0x0f
+                    val an = ((buf[6].toInt() and 0xff) shl 8) or (buf[7].toInt() and 0xff)
+                    if (rcode != 0 || an == 0) return Pair(-1L, null)
+                    // skip question
+                    var i = 12
+                    while (buf[i].toInt() != 0) i += (buf[i].toInt() and 0xff) + 1
+                    i += 5
+                    repeat(an) {
+                        if ((buf[i].toInt() and 0xc0) == 0xc0) i += 2 else { while (buf[i].toInt() != 0) i += (buf[i].toInt() and 0xff) + 1; i++ }
+                        val type = ((buf[i].toInt() and 0xff) shl 8) or (buf[i + 1].toInt() and 0xff)
+                        val len = ((buf[i + 8].toInt() and 0xff) shl 8) or (buf[i + 9].toInt() and 0xff)
+                        i += 10
+                        if (type == 1 && len == 4) {
+                            val ip = (0 until 4).joinToString(".") { k -> (buf[i + k].toInt() and 0xff).toString() }
+                            return Pair(ms, ip)
+                        }
+                        i += len
+                    }
+                    return Pair(ms, null)
+                }
+                Pair(-1L, null)
+            }
+        } catch (e: Exception) { Pair(-1L, null) }
+    }
+
+    /** Approximate ping: fastest of 3 TCP connects to port 443 (ICMP needs root). */
+    fun ping(ip: String): Long = pingStats(ip).first
+
+    /** 5 TCP connects: best time and spread (max-min) to judge stability. */
+    fun pingStats(ip: String): Pair<Long, Long> {
+        val xs = ArrayList<Long>()
+        repeat(5) {
+            try {
+                Socket().use { s ->
+                    val t0 = System.nanoTime()
+                    s.connect(InetSocketAddress(ip, 443), 1500)
+                    xs.add((System.nanoTime() - t0) / 1_000_000)
+                }
+            } catch (_: Exception) {}
+        }
+        if (xs.size < 4) return -1L to 999L
+        return xs.minOrNull()!! to (xs.maxOrNull()!! - xs.minOrNull()!!)
+    }
+
+    fun pingOld(ip: String): Long {
+        var best = -1L
+        repeat(3) {
+            try {
+                Socket().use { s ->
+                    val t0 = System.nanoTime()
+                    s.connect(InetSocketAddress(ip, 443), 2000)
+                    val ms = (System.nanoTime() - t0) / 1_000_000
+                    if (best < 0 || ms < best) best = ms
+                }
+            } catch (_: Exception) {}
+        }
+        return best
+    }
+
+    private fun usable(ip: String) = !ip.startsWith("0.") && !ip.startsWith("127.") && !ip.startsWith("10.10.34.")
+
+    /** Two rounds per domain: counts lost answers and jitter, then pings the game server. */
+    fun test(dns: String, label: String, game: Game): Report {
+        val times = ArrayList<Long>(); var lost = 0; var total = 0
+        val doms = game.domains.map { d ->
+            val a = resolve(dns, d); val b = resolve(dns, d)
+            total += 2
+            listOf(a, b).forEach { if (it.second == null) lost++ else times.add(it.first) }
+            val ip = a.second?.takeIf { usable(it) } ?: b.second?.takeIf { usable(it) }
+            val ms = listOf(a.first, b.first).filter { it >= 0 }.minOrNull() ?: -1L
+            val ps = if (ip != null) pingStats(ip) else (-1L to 999L)
+            DomainRes(d, ms, ip, ps.first, ps.second)
+        }
+        val jit = if (times.size < 2) 0.0 else times.zipWithNext { x, y -> kotlin.math.abs(x - y).toDouble() }.average()
+        return Report(dns, label, doms, 100 * lost / total, jit)
+    }
+
+    @Volatile private var csv: List<Array<String>>? = null
+
+    private fun splitCsv(l: String): List<String> {
+        val out = ArrayList<String>(); val sb = StringBuilder(); var q = false
+        for (ch in l) { when { ch == '"' -> q = !q; ch == ',' && !q -> { out.add(sb.toString()); sb.clear() } else -> sb.append(ch) } }
+        out.add(sb.toString()); return out
+    }
+
+    /** Most reliable IPv4 resolvers for a country, from public-dns.info's full list (reliability >= 90%). */
+    fun servers(cc: String): List<Pair<String, String>> =
+        fetch("https://public-dns.info/nameserver/$cc.txt")?.lines()?.map { it.trim() }?.filter { isIp(it) }?.distinct()?.map { it to "Public " + cc.uppercase() } ?: emptyList()
+
+    fun fetch(url: String): String? = try {
+        val c = URL(url).openConnection() as HttpURLConnection
+        c.connectTimeout = 8000; c.readTimeout = 20000
+        val t = c.inputStream.bufferedReader().readText(); c.disconnect(); t
+    } catch (e: Exception) { null }
+}
+
+class MainActivity : Activity() {
+    private var DARK = true
+    private var R1 = 0; private var BG = 0; private var CARD = 0; private var GREY = 0; private var FG = 0; private var ON_ACC = 0
+    private var GOOD = 0; private var MID = 0; private var BAD = 0
+    private var G1 = 0; private var G2 = 0; private var G3 = 0; private var CH = 0; private var ST1 = 0; private var ST2 = 0
+    private var AC_L = 0; private var AC_D = 0; private var AC_S = 0; private var CG1 = 0; private var CG2 = 0
+    private fun c(h: String) = Color.parseColor(h)
+    private var RAISE = 0
+    private var ACCENT = 0
+    private fun palette() {
+        val t = Theme.get(ACCENT, DARK)
+        R1 = c(t.r1); AC_L = c(t.acL); AC_D = c(t.acD); AC_S = c(t.acS)
+        ON_ACC = c("#FFFFFF")
+        BG = c(t.bg); FG = c(t.fg); GREY = c(t.grey)
+        CARD = c(t.card); CH = c(t.ch)
+        ST1 = c(t.st1); ST2 = c(t.st2)
+        G1 = c(t.g1); G2 = c(t.g2); G3 = c(t.g3)
+        CG1 = c(t.cg1); CG2 = c(t.cg2); RAISE = c(t.raise)
+        GOOD = c(t.good); MID = c(t.mid); BAD = c(t.bad)
+    }
+    companion object {
+        const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
+        const val WHATS_NEW = "• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
+    }
+    private lateinit var font: Typeface
+    private var fontR: Typeface? = null
+    private lateinit var digi: Typeface
+    private lateinit var results: LinearLayout
+    private lateinit var status: TextView
+    private lateinit var infoBox: LinearLayout
+    private lateinit var infoText: TextView
+    private lateinit var offBtn: Button
+    private val gameBtns = ArrayList<Button>()
+    private var game = 0
+    @Volatile private var running = false
+    private val ui = Handler(Looper.getMainLooper())
+    private var pending: Triple<String, String?, String>? = null
+    @Volatile private var gamePing = -1L
+    @Volatile private var dnsPing = -1L
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val prev = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { th, e ->
+            try { getSharedPreferences("crash", MODE_PRIVATE).edit().putString("t", android.util.Log.getStackTraceString(e)).commit() } catch (_: Throwable) {}
+            prev?.uncaughtException(th, e) }
+        hadData = try { getSharedPreferences("s", MODE_PRIVATE).all.isNotEmpty() } catch (_: Throwable) { false }
+        try { buildUi(savedInstanceState) } catch (e: Throwable) { crashScreen(android.util.Log.getStackTraceString(e)); return }
+        if (savedInstanceState == null) { splash(); ui.postDelayed({ whatsNew() }, 2900); ui.postDelayed({ handleIntent(intent) }, 300) }
+        val last = getSharedPreferences("crash", MODE_PRIVATE).getString("t", null)
+        if (last != null) { getSharedPreferences("crash", MODE_PRIVATE).edit().clear().apply()
+            try { UiKit.themedDialog(this, T("گزارش خطای قبلی", "Previous crash report", "上次崩溃报告"), last.take(1500), "info",
+                T("کپی", "Copy", "复制"), { try { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("crash", last)) } catch (_: Throwable) {} },
+                T("بستن", "Close", "关闭"), null, selectable = true) } catch (_: Throwable) {} }
+    }
+    private fun crashScreen(t: String) {
+        try { getSharedPreferences("crash", MODE_PRIVATE).edit().putString("t", t).commit() } catch (_: Throwable) {}
+        try {
+            val k = UiKit.colors(this)
+            try { window.statusBarColor = k.bg; window.navigationBarColor = k.bg } catch (_: Throwable) {}
+            val l = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(18), dp(36), dp(18), dp(24)); setBackgroundColor(k.bg); layoutDirection = View.LAYOUT_DIRECTION_RTL }
+            val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = UiKit.cardBg(this@MainActivity, k); setPadding(dp(22), dp(20), dp(22), dp(20)) }
+            val hdr = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            hdr.addView(ImageView(this).apply { setImageDrawable(IconDrawable("info", Color.WHITE)); setPadding(dp(9), dp(9), dp(9), dp(9))
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(k.acL, k.r1, k.acD)).apply { shape = GradientDrawable.OVAL } }, LinearLayout.LayoutParams(dp(42), dp(42)))
+            hdr.addView(TextView(this).apply { text = "خطا موقع باز شدن"; typeface = UiKit.bold(this@MainActivity); textSize = 17f; setTextColor(k.fg); setPadding(dp(12), 0, dp(12), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
+            card.addView(hdr)
+            card.addView(TextView(this).apply { text = "برنامه موقع باز شدن به خطا خورد. متن زیر رو کپی کن و بفرست:"; typeface = UiKit.reg(this@MainActivity); setTextColor(k.fg); textSize = 14f; setPadding(0, dp(12), 0, dp(12)) })
+            card.addView(UiKit.primaryBtn(this, "کپی متن خطا", k).apply { setOnClickListener { try { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("crash", t)); UiKit.toastMake(this@MainActivity, "کپی شد", Toast.LENGTH_SHORT).show() } catch (_: Throwable) {} } }, LinearLayout.LayoutParams(-1, dp(46)))
+            card.addView(UiKit.secondaryBtn(this, "پاک کردن تنظیمات و باز کردن دوباره", k).apply { setOnClickListener {
+                getSharedPreferences("s", MODE_PRIVATE).edit().clear().commit(); getSharedPreferences("crash", MODE_PRIVATE).edit().clear().commit(); recreate() } }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(10) })
+            card.addView(TextView(this).apply { text = t; setTextColor(k.grey); textSize = 11f; setTextIsSelectable(true); textDirection = View.TEXT_DIRECTION_LTR; setPadding(0, dp(14), 0, 0) })
+            l.addView(card)
+            setContentView(ScrollView(this).apply { setBackgroundColor(k.bg); addView(l) })
+        } catch (_: Throwable) {
+            setContentView(ScrollView(this).apply { addView(TextView(this@MainActivity).apply { text = t; setTextIsSelectable(true); setPadding(40, 80, 40, 40) }) })
+        }
+    }
+    private fun buildUi(savedInstanceState: Bundle?) {
+        val p = getSharedPreferences("s", MODE_PRIVATE)
+        ACCENT = p.getInt("accent", 0).coerceIn(0, Theme.COUNT - 1)
+        LANG = p.getInt("lang", 0); MAX_PING = p.getLong("max", 150L); DNS_COUNT = p.getInt("count", 50); USE_PUBLIC = p.getBoolean("pub", true); DARK = p.getBoolean("dark", true); palette(); COUNTRY = (p.getString("cc", "ir") ?: "ir").takeIf { c -> COUNTRIES.any { it.first == c } } ?: "ir"; IP_MODE = p.getInt("ipm", 0)
+        val vazir = try { Typeface.createFromAsset(assets, "fonts/Vazirmatn-Bold.ttf") } catch (_: Throwable) { Typeface.createFromAsset(assets, "vazir_bold.ttf") }
+        fontR = try { Typeface.createFromAsset(assets, "fonts/Vazirmatn-Regular.ttf") } catch (_: Throwable) { null }
+        font = vazir
+        // numbers / Latin titles: Rajdhani Bold, with Vazirmatn Bold as the fallback for Persian glyphs (API 29+); older phones keep Vazirmatn
+        digi = try { if (android.os.Build.VERSION.SDK_INT >= 29)
+            Typeface.CustomFallbackBuilder(android.graphics.fonts.FontFamily.Builder(android.graphics.fonts.Font.Builder(assets, "fonts/Rajdhani-Bold.ttf").build()).build())
+                .addCustomFallback(android.graphics.fonts.FontFamily.Builder(android.graphics.fonts.Font.Builder(assets, "fonts/Vazirmatn-Bold.ttf").build()).build())
+                .build() else vazir } catch (_: Throwable) { vazir }
+        if (false) font = if (android.os.Build.VERSION.SDK_INT >= 29) try {
+            Typeface.CustomFallbackBuilder(android.graphics.fonts.FontFamily.Builder(android.graphics.fonts.Font.Builder(assets, "digital.ttf").build()).build())
+                .addCustomFallback(android.graphics.fonts.FontFamily.Builder(android.graphics.fonts.Font.Builder(assets, "vazir_bold.ttf").build()).build())
+                .build()
+        } catch (e: Exception) { vazir } else vazir
+        try { getSharedPreferences("s", MODE_PRIVATE).let { if (it.contains("subs")) it.edit().remove("subs").apply() } } catch (_: Throwable) {}
+        window.statusBarColor = BG; window.navigationBarColor = BG
+        if (!DARK) window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
+        val scroll = ScrollView(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(G1, G2, G3)) }
+        val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(20), dp(16), dp(24)); layoutDirection = if (LANG == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
+        scroll.addView(root)
+        // header (forced LTR): top-left = [refresh][gear] adjacent; top-right = "DNS"
+        val hdr = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; layoutDirection = View.LAYOUT_DIRECTION_LTR; textDirection = View.TEXT_DIRECTION_LTR }
+        val hdrTitle = text("DNS", 28f, R1, true).apply { typeface = UiKit.display(this@MainActivity); setShadowLayer(dp(10).toFloat(), 0f, 0f, R1); letterSpacing = 0.12f; maxLines = 1; includeFontPadding = false
+            gravity = Gravity.END or Gravity.CENTER_VERTICAL; textDirection = View.TEXT_DIRECTION_LTR; ellipsize = null }
+        hdr.addView(iconBtn("refresh", always = true) { resetAll() }, LinearLayout.LayoutParams(dp(46), dp(46)))
+        hdr.addView(iconBtn("gear") { settings() }, LinearLayout.LayoutParams(dp(46), dp(46)).apply { leftMargin = dp(8) })
+        // flexible spacer pushes the title to the right edge; title wraps its content so nothing overlaps on narrow screens
+        hdr.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { leftMargin = dp(8) })
+        hdr.addView(hdrTitle, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(2) })
+        root.addView(hdr)
+        root.addView(text(T("پیدا کردن قوی‌ترین DNS برای بازی · فقط IPv4", "Find the strongest DNS for gaming · IPv4 only", "为游戏寻找最强 DNS · 仅 IPv4"), 12f, GREY))
+        val tabRow = LinearLayout(this)
+        root.addView(tabRow, LinearLayout.LayoutParams(-1, dp(58)).apply { topMargin = dp(12) })
+        val tabStart = root.childCount
+
+        infoBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = try { UiKit.cardBg(this@MainActivity, radiusDp = 16f) } catch (_: Throwable) { border() }; setPadding(dp(20), dp(18), dp(20), dp(18)) }
+        infoText = text("", 13f, FG).apply { setLineSpacing(0f, 1.25f) }
+        infoBox.addView(infoText)
+        offBtn = btn(T("لغو DNS", "Cancel DNS", "取消 DNS")) {
+            buzz()
+            DnsVpnService.stop(this); DnsVpnService.active = null; DnsVpnService.label = ""
+            DnsVpnService.queries.set(0); DnsVpnService.fails.set(0); DnsVpnService.totalMs.set(0)
+            gamePing = -1; dnsPing = -1
+            UiKit.toastMake(this, T("DNS قطع شد", "DNS disconnected", "DNS 已断开"), Toast.LENGTH_SHORT).show()
+            recreate()
+        }.apply { background = round(BAD, 12) }
+        infoBox.addView(offBtn, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
+        root.addView(infoBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+
+        root.addView(text(T("بازی:", "Game:", "游戏："), 13f, GREY).apply { setPadding(0, dp(14), 0, 0) })
+        val gs = HorizontalScrollView(this); val gl = LinearLayout(this); gs.addView(gl)
+        GAMES.forEachIndexed { i, g ->
+            val b = btn(g.name) { game = i; paint() }.apply { textSize = 12f; setPadding(dp(8), 0, dp(12), 0); compoundDrawablePadding = dp(8) }
+            try {
+                val bmp = android.graphics.BitmapFactory.decodeStream(assets.open("games/$i.png"))
+                val dr = android.graphics.drawable.BitmapDrawable(resources, bmp).apply { setBounds(0, 0, dp(32), dp(32)) }
+                b.setCompoundDrawablesRelative(dr, null, null, null)
+            } catch (_: Exception) {}
+            gameBtns.add(b); gl.addView(b, LinearLayout.LayoutParams(-2, dp(46)).apply { marginEnd = dp(6) })
+        }
+        root.addView(gs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(10) })
+
+        val cs = HorizontalScrollView(this); val cl = LinearLayout(this); cs.addView(cl)
+        val cBtns = ArrayList<Pair<Button, String>>()
+        fun paintC() = cBtns.forEach { (b, c) -> b.background = if (c == COUNTRY) accent(12) else outline(); b.setTextColor(if (c == COUNTRY) ON_ACC else FG) }
+        COUNTRIES.forEach { (code, flag, nm) ->
+            val b = Button(this).apply { text = "$flag " + T(nm[0], nm[1], nm[2]); typeface = font; isAllCaps = false }
+            b.setOnClickListener { COUNTRY = code; getSharedPreferences("s", MODE_PRIVATE).edit().putString("cc", code).apply(); if (!running) { results.removeAllViews(); status.text = "" }; paintC() }
+            b.apply { textSize = 12f; setPadding(dp(12), 0, dp(12), 0) }
+            cBtns.add(b to code); cl.addView(b, LinearLayout.LayoutParams(-2, dp(40)).apply { marginEnd = dp(6) })
+        }
+        paintC()
+
+        // country row removed: Iran only
+        root.addView(manualBox())
+        val vc = vpnCards(); val wgCard = vc[0]; val cfgCard = vc[1]
+
+        go = Button(this).apply { typeface = font; isAllCaps = false; textSize = 15f; elevation = dp(10).toFloat(); stateListAnimator = null; setOnClickListener { if (running) stopSearch() else if (DnsVpnService.active != null || ProxyVpnService.active != null) quickOff() else start() } }
+        radar = RadarView(this).apply { color = R1; good = GOOD }
+        val orb = android.widget.FrameLayout(this)
+        orb.addView(radar, android.widget.FrameLayout.LayoutParams(-1, dp(260), Gravity.CENTER))
+        pulse = PulseRing(this).apply { color = R1; baseR = dp(75).toFloat() }
+        orb.addView(pulse, android.widget.FrameLayout.LayoutParams(-1, dp(260), Gravity.CENTER))
+        orb.addView(go, android.widget.FrameLayout.LayoutParams(dp(150), dp(150), Gravity.CENTER))
+        setGo(false)
+        root.addView(orb, LinearLayout.LayoutParams(-1, dp(260)).apply { topMargin = dp(6) })
+        orbStatus = text("", 14f, FG).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.3f); setPadding(dp(8), 0, dp(8), dp(10)) }
+        root.addView(orbStatus, LinearLayout.LayoutParams(-1, -2))
+        spark = Sparkline(this).apply { line = R1; bad = BAD; label = GREY; visibility = View.GONE
+            background = GradientDrawable().apply { setColor(CARD); cornerRadius = dp(12).toFloat(); setStroke(dp(1), ST1) }; setPadding(dp(6), dp(6), dp(6), dp(6)) }
+        root.addView(spark, LinearLayout.LayoutParams(-1, dp(72)).apply { bottomMargin = dp(6); leftMargin = dp(8); rightMargin = dp(8) })
+        status = text("", 13f, GREY).apply { setPadding(0, dp(10), 0, dp(6)) }
+        root.addView(status)
+        results = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(results)
+        root.addView(text(T("DNSهای ایرانی، لیست عمومی ایران و DNSهای جهانی تست می‌شن؛ اونایی که جواب نمی‌دن، پینگ بالای $MAX_PING دارن یا پینگشون بیشتر از ۴۰ میلی‌ثانیه بالا پایین می‌ره حذف می‌شن. پینگ حدودیه (اتصال TCP به سرور بازی)، نه پینگ داخل مسابقه.",
+            "Iranian, public Iran list and global DNS are tested; any that don't answer, ping above $MAX_PING ms or swing more than 40 ms are removed. Ping is approximate (TCP connect to the game server), not in-match ping.",
+            "将测试伊朗、伊朗公共列表和全球 DNS；无响应、延迟高于 $MAX_PING ms 或波动超过 40 ms 的会被移除。延迟为近似值（TCP 连接游戏服务器），并非对局内延迟。"), 11f, GREY).apply { setPadding(0, dp(14), 0, 0) })
+        val dnsBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val moved = (tabStart until root.childCount).map { root.getChildAt(it) }
+        moved.forEach { v -> val lp = v.layoutParams; root.removeView(v); dnsBox.addView(v, lp) }
+        root.addView(dnsBox, LinearLayout.LayoutParams(-1, -2))
+        root.addView(wgCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        root.addView(cfgCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        val speedBox: View = try { speedPage() } catch (_: Throwable) { text(T("تست سرعت در دسترس نیست", "Speed test unavailable", "测速不可用"), 13f, GREY) }
+        root.addView(speedBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        val pages = listOf(dnsBox, wgCard, cfgCard, speedBox)
+        val tabDefs = listOf("globe" to "DNS", "lock" to T("وایرگارد", "WireGuard", "WireGuard"), "shield" to T("کانفیگ", "Config", "配置"), "bolt" to T("تست سرعت", "Speed", "测速"))
+        val tabs = ArrayList<TextView>()
+        fun showTab(i: Int) {
+            getSharedPreferences("s", MODE_PRIVATE).edit().putInt("tab", i).apply()
+            try { if (i != 3) { speedCancel(false); spPulse(false) } else spPulse(true) } catch (_: Throwable) {}
+            pages.forEachIndexed { k, v -> v.visibility = if (k == i) View.VISIBLE else View.GONE }
+            tabs.forEachIndexed { k, t -> t.background = if (k == i) accent(14).apply { setStroke(dp(1), AC_S) } else raisedBg(); t.setTextColor(if (k == i) ON_ACC else FG)
+                t.text = tabLabel(tabDefs[k].first, tabDefs[k].second, if (k == i) ON_ACC else R1) }
+        }
+        tabDefs.forEachIndexed { i, (_, t) ->
+            val b = text(t, 12f).apply { gravity = Gravity.CENTER; maxLines = 2; elevation = dp(5).toFloat(); setLineSpacing(0f, 1.05f); setPadding(dp(2), 0, dp(2), 0); setOnClickListener { showTab(i) } }
+            tabs.add(b); tabRow.addView(b, LinearLayout.LayoutParams(0, -1, 1f).apply { marginEnd = if (i < tabDefs.size - 1) dp(5) else 0 })
+        }
+        // fresh launch always opens on the DNS tab; an in-session recreate (settings change) keeps the current tab
+        val startTab = try { if (savedInstanceState == null) 0 else getSharedPreferences("s", MODE_PRIVATE).getInt("tab", 0).coerceIn(0, tabDefs.size - 1) } catch (_: Throwable) { 0 }
+        showTab(startTab)
+        setContentView(scroll)
+        if (savedInstanceState == null) Updater.check(this, LANG == 0)
+        paint()
+        tick()
+    }
+
+    private lateinit var go: Button
+    private var pulse: PulseRing? = null
+    private var spark: Sparkline? = null
+    private var pulseAnim: android.animation.ValueAnimator? = null
+    @Volatile private var connectingSince = 0L
+    private var lastGoState = -1
+    private var lastProxyName: String? = null
+    private fun isConnected() = DnsVpnService.active != null || (ProxyVpnService.active != null && ProxyVpnService.ready)
+    private fun isConnecting() = !isConnected() && ((connectingSince > 0 && System.currentTimeMillis() - connectingSince < 15000) || (ProxyVpnService.active != null && !ProxyVpnService.ready && ProxyVpnService.error == null))
+    private fun goState() = if (running) 1 else if (isConnecting()) 3 else if (isConnected()) 2 else 0
+    private fun setPulse(on: Boolean) {
+        try {
+            if (on) {
+                if (pulseAnim?.isRunning == true) return
+                pulseAnim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                    duration = 1400; repeatCount = android.animation.ValueAnimator.INFINITE; interpolator = android.view.animation.LinearInterpolator()
+                    addUpdateListener { a -> val f = a.animatedValue as Float; pulse?.progress = f
+                        if (::go.isInitialized) { val s = 1f + 0.035f * Math.sin(f * 2 * Math.PI).toFloat(); go.scaleX = s; go.scaleY = s } }
+                    start()
+                }
+            } else { pulseAnim?.cancel(); pulseAnim = null; pulse?.progress = -1f; if (::go.isInitialized) { go.scaleX = 1f; go.scaleY = 1f } }
+        } catch (_: Throwable) {}
+    }
+    private lateinit var radar: RadarView
+    private var profBox: LinearLayout? = null
+    private var wgBox: LinearLayout? = null
+    private var wgHead: TextView? = null; private var cfgHead: TextView? = null
+    private fun isOpen(wg: Boolean) = getSharedPreferences("s", MODE_PRIVATE).getBoolean(if (wg) "openwg" else "opencfg", true)
+    private fun paintHeads() {
+        val all = Profiles.all(this)
+        listOf(wgHead to true, cfgHead to false).forEach { (h, wg) -> h ?: return@forEach
+            val n = all.count { (it.kind == "WireGuard") == wg }
+            h.text = (if (isOpen(wg)) "▾  " else "◂  ") + (if (wg) T("لیست وایرگاردها", "WireGuard list", "WireGuard 列表") else T("لیست کانفیگ‌ها", "Config list", "配置列表")) + "  ($n)"
+            (if (wg) wgBox else profBox)?.visibility = if (isOpen(wg)) View.VISIBLE else View.GONE
+        }
+    }
+    private fun drawer(wg: Boolean) = text("", 13f, GREY).apply { setPadding(dp(4), dp(10), dp(4), dp(2))
+        setOnClickListener { getSharedPreferences("s", MODE_PRIVATE).edit().putBoolean(if (wg) "openwg" else "opencfg", !isOpen(wg)).apply(); paintHeads() } }
+    private var wgSpd: TextView? = null; private var cfgSpd: TextView? = null
+    private var tLast = 0L; private var rxLast = -1L; private var txLast = -1L
+    private var rxBase = -1L; private var txBase = -1L; private var baseSince = 0L
+    private var dnSpeed = 0L; private var upSpeed = 0L
+
+    private fun fmtB(b: Long, rate: Boolean = false): String {
+        val u = if (rate) "/s" else ""
+        return when { b < 1024 -> "$b B$u"; b < 1024 * 1024 -> "%.1f KB$u".format(b / 1024.0); b < 1024L * 1024 * 1024 -> "%.2f MB$u".format(b / 1048576.0); else -> "%.2f GB$u".format(b / 1073741824.0) }
+    }
+
+    /** Device traffic speed from TrafficStats, sampled about once a second. */
+    private fun sampleSpeed() {
+        val rx = android.net.TrafficStats.getTotalRxBytes(); val tx = android.net.TrafficStats.getTotalTxBytes()
+        if (rx < 0 || tx < 0) return
+        val now = System.currentTimeMillis()
+        val since = if (ProxyVpnService.active != null) ProxyVpnService.since else if (DnsVpnService.active != null) DnsVpnService.since else 0L
+        if (since != baseSince) { baseSince = since; rxBase = rx; txBase = tx }
+        if (rxLast >= 0 && now - tLast >= 900) {
+            val dt = (now - tLast) / 1000.0
+            dnSpeed = ((rx - rxLast) / dt).toLong().coerceAtLeast(0); upSpeed = ((tx - txLast) / dt).toLong().coerceAtLeast(0)
+            rxLast = rx; txLast = tx; tLast = now
+        } else if (rxLast < 0) { rxLast = rx; txLast = tx; tLast = now }
+    }
+    private fun speedLine(): String = "⬇ " + fmtB(dnSpeed, true) + "   ⬆ " + fmtB(upSpeed, true)
+    private fun totalLine(): String = if (baseSince == 0L) "" else T("مصرف: ", "Used: ", "已用：") + "⬇ " + fmtB((android.net.TrafficStats.getTotalRxBytes() - rxBase).coerceAtLeast(0)) + "  ⬆ " + fmtB((android.net.TrafficStats.getTotalTxBytes() - txBase).coerceAtLeast(0))
+    private var wgBtn: TextView? = null; private var cfgBtn: TextView? = null
+
+    private fun selKey(wg: Boolean) = if (wg) "selwg" else "selcfg"
+    private fun selected(wg: Boolean): Profile? {
+        val l = Profiles.all(this).filter { (it.kind == "WireGuard") == wg }
+        val k = getSharedPreferences("s", MODE_PRIVATE).getString(selKey(wg), "")
+        return l.firstOrNull { it.config.hashCode().toString() == k } ?: l.firstOrNull()
+    }
+    private fun select(p: Profile) = getSharedPreferences("s", MODE_PRIVATE).edit().putString(selKey(p.kind == "WireGuard"), p.config.hashCode().toString()).apply()
+
+    private fun bigToggle(wg: Boolean) = text("", 15f, ON_ACC).apply { gravity = Gravity.CENTER; elevation = dp(8).toFloat()
+        setOnClickListener {
+            val a = ProxyVpnService.active
+            val mine = a != null && (ProxyVpnService.kind == "WireGuard") == wg
+            if (mine) { buzz(); ProxyVpnService.stop(this@MainActivity); ui.postDelayed({ drawProfiles(); paint() }, 300) }
+            else { val p = selected(wg); if (p == null) UiKit.toastMake(this@MainActivity, T("اول یه مورد وارد کن", "Import one first", "请先导入"), Toast.LENGTH_SHORT).show() else connectProfile(p) }
+        } }
+
+    private fun paintToggles() {
+        paintHeroes()
+        listOf(wgBtn to true, cfgBtn to false).forEach { (b, wg) ->
+            b ?: return@forEach
+            val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
+            b.text = if (on) ico("stop", T("قطع", "Disconnect", "断开"), ON_ACC, 15f) else ico("play", T("اتصال", "Connect", "连接") + (selected(wg)?.let { " · " + it.name.take(22) } ?: ""), ON_ACC, 15f)
+            b.background = if (on) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.rgb(80, 80, 80), Color.rgb(40, 40, 40))).apply { cornerRadius = dp(14).toFloat(); setStroke(dp(1), Color.rgb(110, 110, 110)) }
+                else accent(14).apply { setStroke(dp(1), AC_S) }
+        }
+    }
+
+    private fun raisedBg(r: Int = 14) = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(r).toFloat(); setStroke(dp(1), AC_S) }
+    private fun chipV(t: CharSequence, click: () -> Unit) = text(t, 12.5f).apply { gravity = Gravity.CENTER; background = raisedBg(); elevation = dp(5).toFloat(); stateListAnimator = null
+        setOnTouchListener { v, e -> when (e.action) { android.view.MotionEvent.ACTION_DOWN -> { v.elevation = dp(1).toFloat(); v.scaleX = .97f; v.scaleY = .97f }
+            android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { v.elevation = dp(5).toFloat(); v.scaleX = 1f; v.scaleY = 1f } }; false }
+        setOnClickListener { click() } }
+
+    private val testing = HashSet<Boolean>()
+    private fun testAllBtn(wg: Boolean) = chipV(ico("flask", T("تست همه", "Test all", "全部测试"), R1, 12.5f)) {
+        if (wg in testing) { UiKit.toastMake(this, T("تست در جریانه…", "Already testing…", "测试中…"), Toast.LENGTH_SHORT).show(); return@chipV }
+        val l = Profiles.all(this).filter { (it.kind == "WireGuard") == wg }
+        if (l.isEmpty()) { UiKit.toastMake(this, T("اول یه مورد وارد کن", "Import one first", "请先导入"), Toast.LENGTH_SHORT).show(); return@chipV }
+        testing.add(wg); l.forEach { pingOf[it.config] = -2 }; drawProfiles()
+        if (!isOpen(wg)) { getSharedPreferences("s", MODE_PRIVATE).edit().putBoolean(if (wg) "openwg" else "opencfg", true).apply(); paintHeads() }
+        val q = java.util.concurrent.ConcurrentLinkedQueue(l); val left = java.util.concurrent.atomic.AtomicInteger(l.size)
+        repeat(minOf(4, l.size)) { Thread {
+            while (true) { val p = q.poll() ?: break
+                var d = ProxyVpnService.delay(this@MainActivity, p); if (d <= 0) d = -1
+                ui.post { pingOf[p.config] = d; drawProfiles()
+                    if (left.decrementAndGet() == 0) { testing.remove(wg); sortByDelay(wg)
+                        val bad = l.count { pingOf[it.config] == -1L }
+                        UiKit.toastMake(this@MainActivity, T("تست تموم شد: ${l.size - bad} سالم، $bad خراب", "Done: ${l.size - bad} ok, $bad dead", "完成：${l.size - bad} 可用，$bad 不可用"), Toast.LENGTH_LONG).show() } } }
+        }.start() }
+    }
+    /** Working first, fastest first; other tab's profiles keep their places. */
+    private fun sortByDelay(wg: Boolean) {
+        try {
+            val all = Profiles.all(this)
+            val idx = all.indices.filter { (all[it].kind == "WireGuard") == wg }
+            val sorted = idx.map { all[it] }.sortedBy { val d = pingOf[it.config]; if (d == null || d <= 0) Long.MAX_VALUE else d }
+            idx.forEachIndexed { k, i -> all[i] = sorted[k] }
+            Profiles.save(this, all); drawProfiles()
+        } catch (_: Throwable) {}
+    }
+    private val heroes = HashMap<Boolean, Triple<TextView, TextView, TextView>>()
+    private fun secTitle(k: String, t: String) = text(ico(k, t, R1, 13f), 13f, R1, true).apply { setPadding(dp(2), dp(16), 0, dp(6)) }
+    private fun hero(wg: Boolean): View {
+        val h = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER; background = card(); setPadding(dp(14), dp(16), dp(14), dp(16)) }
+        val pill = text("", 12f, ON_ACC, true).apply { gravity = Gravity.CENTER; setPadding(dp(12), dp(4), dp(12), dp(4)) }
+        val name = text("", 18f, FG, true).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(10), 0, dp(2)) }
+        val sub = text("", 12f, GREY).apply { gravity = Gravity.CENTER }
+        h.addView(pill, LinearLayout.LayoutParams(-2, -2)); h.addView(name, LinearLayout.LayoutParams(-1, -2)); h.addView(sub, LinearLayout.LayoutParams(-1, -2))
+        heroes[wg] = Triple(pill, name, sub)
+        return h
+    }
+    private fun paintHeroes() {
+        heroes.forEach { (wg, v) -> try {
+            val (pill, name, sub) = v
+            val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
+            val ready = on && ProxyVpnService.ready
+            val sel = selected(wg)
+            val cnt = Profiles.all(this).count { (it.kind == "WireGuard") == wg }
+            pill.text = ico(if (ready) "check" else if (on) "bolt" else "power", if (ready) T("وصل", "Connected", "已连接") else if (on) T("در حال اتصال…", "Connecting…", "连接中…") else T("وصل نیستی", "Not connected", "未连接"), if (ready || on) ON_ACC else GREY, 12f)
+            pill.setTextColor(if (ready || on) ON_ACC else GREY)
+            pill.background = if (ready) GradientDrawable().apply { setColor(GOOD); cornerRadius = dp(20).toFloat() } else if (on) accent(20) else GradientDrawable().apply { setColor(CH); cornerRadius = dp(20).toFloat(); setStroke(dp(1), ST1) }
+            name.text = if (on) (ProxyVpnService.active ?: "") else sel?.name ?: T("سروری انتخاب نشده", "No server selected", "未选择服务器")
+            val pg = (if (on) Profiles.all(this).firstOrNull { it.name == ProxyVpnService.active } else sel)?.let { pingOf[it.config] }
+            sub.text = (if (wg) "WireGuard" else (sel?.kind ?: "vless · vmess · trojan · ss")) + "  ·  " + T("$cnt سرور", "$cnt servers", "$cnt 个服务器") + (if (pg != null && pg >= 0) "  ·  $pg ms" else "")
+        } catch (_: Throwable) {} }
+    }
+
+    private fun vpnCards(): List<View> {
+        val w = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), 0, dp(4), dp(12)) }
+        w.addView(hero(true), LinearLayout.LayoutParams(-1, -2))
+        wgBtn = bigToggle(true); w.addView(wgBtn, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
+        wgSpd = text("", 13f, FG, true).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(0, dp(6), 0, 0) }; w.addView(wgSpd)
+        w.addView(secTitle("download", T("افزودن", "Add", "添加")))
+        w.addView(chipV(ico("file", T("وارد کردن فایل وایرگارد (.conf)", "Import WireGuard file (.conf)", "导入 WireGuard 文件 (.conf)"), R1, 13f)) { pickFile(41) }, LinearLayout.LayoutParams(-1, dp(46)))
+        val wrow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        wgHead = drawer(true); wrow.addView(wgHead, LinearLayout.LayoutParams(0, -2, 1f))
+        wrow.addView(testAllBtn(true), LinearLayout.LayoutParams(dp(118), dp(38)))
+        w.addView(secTitle("apps", T("سرورها", "Servers", "服务器")))
+        w.addView(wrow, LinearLayout.LayoutParams(-1, -2))
+        wgBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        w.addView(wgBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+
+        val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), 0, dp(4), dp(12)) }
+        c.addView(hero(false), LinearLayout.LayoutParams(-1, -2))
+        cfgBtn = bigToggle(false); c.addView(cfgBtn, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
+        cfgSpd = text("", 13f, FG, true).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(0, dp(6), 0, 0) }; c.addView(cfgSpd)
+        c.addView(secTitle("download", T("افزودن کانفیگ", "Add config", "添加配置")))
+        val crow = LinearLayout(this)
+        listOf(ico("clip", T("کلیپ‌بورد", "Clipboard", "剪贴板"), R1, 12.5f) to { importText((getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() ?: "") },
+            ico("camera", T("اسکن QR", "Scan QR", "扫描"), R1, 12.5f) to { scanQr() },
+            ico("file", T("فایل", "File", "文件"), R1, 12.5f) to { pickFile(42) }).forEachIndexed { i, (t, cl) ->
+            crow.addView(chipV(t, cl), LinearLayout.LayoutParams(0, dp(46), 1f).apply { marginEnd = if (i < 2) dp(6) else 0 })
+        }
+        c.addView(crow)
+        c.addView(text("vless · vmess · trojan · ss · JSON", 11f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
+        c.addView(secTitle("apps", T("سرورها", "Servers", "服务器")))
+        val cr = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        cfgHead = drawer(false); cr.addView(cfgHead, LinearLayout.LayoutParams(0, -2, 1f))
+        cr.addView(testAllBtn(false), LinearLayout.LayoutParams(dp(118), dp(38)))
+        c.addView(cr, LinearLayout.LayoutParams(-1, -2))
+        profBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        c.addView(profBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+        drawProfiles()
+        return listOf(w, c)
+    }
+    private var pendingProfile: Profile? = null
+    private val pingOf = HashMap<String, Long>()
+
+    private fun pickFile(code: Int) {
+        try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), code) }
+        catch (e: Exception) { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("*/*"), code) }
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 12 && grantResults.firstOrNull() == android.content.pm.PackageManager.PERMISSION_GRANTED) startActivityForResult(Intent(this, ScanActivity::class.java), 45)
+    }
+
+    private fun fileName(u: android.net.Uri): String = try {
+        contentResolver.query(u, null, null, null, null)?.use { c -> val i = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME); if (c.moveToFirst() && i >= 0) c.getString(i) else "" } ?: ""
+    } catch (e: Exception) { "" }
+
+    private fun importText(t: String, name: String = "", wgOnly: Boolean = false) {
+        val l = if (wgOnly) listOfNotNull(Links.wireguard(t, name)) else Links.parse(t, name)
+        if (l.isEmpty()) { UiKit.toastMake(this, if (wgOnly) T("فایل وایرگارد معتبر نیست", "Not a valid WireGuard file", "不是有效的 WireGuard 文件") else T("کانفیگ معتبری پیدا نشد", "No valid config found", "未找到有效配置"), Toast.LENGTH_LONG).show(); return }
+        Profiles.add(this, l); drawProfiles()
+        UiKit.toastMake(this, T("${l.size} مورد اضافه شد", "${l.size} added", "已添加 ${l.size} 个"), Toast.LENGTH_SHORT).show()
+    }
+
+    private fun drawProfiles() {
+        drawList(wgBox, true); drawList(profBox, false); paintToggles(); paintHeads()
+    }
+
+    private fun drawList(box: LinearLayout?, wg: Boolean) {
+        val b = box ?: return
+        b.removeAllViews()
+        val all = Profiles.all(this)
+        if (all.none { (it.kind == "WireGuard") == wg }) { b.addView(text(T("هنوز چیزی وارد نکردی", "Nothing imported yet", "尚未导入"), 12f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(8), 0, 0) }); return }
+        all.forEachIndexed { idx, p -> try {
+            if ((p.kind == "WireGuard") != wg) return@forEachIndexed
+            val on = ProxyVpnService.active == p.name
+            val sel = selected(wg)?.config == p.config
+            val dead = pingOf[p.config]?.let { it == -1L } == true
+            val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(10), dp(10), dp(6), dp(10))
+                background = GradientDrawable().apply { setColor(if (dead) Color.argb(if (DARK) 70 else 40, 255, 40, 40) else CH); cornerRadius = dp(12).toFloat(); setStroke(dp(if (on || sel || dead) 2 else 1), if (dead) BAD else if (on) R1 else if (sel) AC_S else ST1) }
+                setOnClickListener { select(p); drawProfiles() } }
+            val pg0 = pingOf[p.config]
+            r.addView(text(if (pg0 != null && pg0 >= 0) "$pg0" else if (pg0 == -2L) "…" else if (pg0 == -1L) "✕" else "—", 12f, ON_ACC, true).apply { gravity = Gravity.CENTER
+                background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (pg0 != null && pg0 >= 0) pingColor(pg0) else if (pg0 == -1L) BAD else Color.argb(120, 128, 128, 128)) } },
+                LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(10) })
+            val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            col.addView(text(p.name, 14f, if (dead) BAD else 0, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            val pg = pingOf[p.config]
+            col.addView(text(p.kind + (if (pg != null) "  ·  " + (if (pg == -2L) T("در حال تست…", "testing…", "测试中…") else if (pg < 0) "✖ " + T("کار نمی‌کنه / تموم شده", "dead / expired", "不可用/已过期") else "✔ $pg ms") else "") + (if (on) "  ·  " + T("وصل", "on", "已连接") else ""), 11f,
+                if (pg != null && pg >= 0) pingColor(pg) else if (pg == -1L) BAD else if (on) R1 else GREY))
+            r.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(text(ico("timer", "", R1, 16f), 16f).apply { gravity = Gravity.CENTER; setOnClickListener {
+                pingOf[p.config] = -2; Thread { val d = ProxyVpnService.delay(this@MainActivity, p).let { if (it <= 0) -1L else it }; ui.post { pingOf[p.config] = d; drawProfiles() } }.start()
+                UiKit.toastMake(this@MainActivity, T("تست پینگ…", "Testing…", "测试中…"), Toast.LENGTH_SHORT).show() } }, LinearLayout.LayoutParams(dp(34), dp(34)))
+            r.addView(text(if (on) T("قطع", "Off", "断开") else T("اتصال", "Connect", "连接"), 12.5f, ON_ACC).apply { gravity = Gravity.CENTER
+                background = if (on) GradientDrawable().apply { setColor(Color.argb(255, 60, 60, 60)); cornerRadius = dp(12).toFloat() } else accent(12).apply { setStroke(dp(1), AC_S) }; elevation = dp(4).toFloat()
+                setOnClickListener { if (on) { buzz(); ProxyVpnService.stop(this@MainActivity); ui.postDelayed({ drawProfiles(); paint() }, 300) } else connectProfile(p) } },
+                LinearLayout.LayoutParams(dp(62), dp(32)).apply { marginStart = dp(4) })
+            r.addView(text(ico("close", "", BAD, 15f), 15f, BAD).apply { gravity = Gravity.CENTER; setOnClickListener {
+                if (on) ProxyVpnService.stop(this@MainActivity)
+                Profiles.save(this@MainActivity, Profiles.all(this@MainActivity).filterIndexed { i, _ -> i != idx }); drawProfiles() } }, LinearLayout.LayoutParams(dp(32), dp(32)))
+            b.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        } catch (_: Throwable) {} }
+    }
+
+    private fun connectProfile(p: Profile) {
+        val i = VpnService.prepare(this)
+        if (i != null) { pendingProfile = p; startActivityForResult(i, 44); return }
+        if (running) stopSearch()
+        if (DnsVpnService.active != null) { DnsVpnService.stop(this); DnsVpnService.active = null }
+        ProxyVpnService.start(this, p)
+        connectingSince = System.currentTimeMillis(); buzz(); try { setGo(false) } catch (_: Throwable) {}
+        UiKit.toastMake(this, T("در حال اتصال به ${p.name}…", "Connecting to ${p.name}…", "正在连接 ${p.name}…"), Toast.LENGTH_SHORT).show()
+        ui.postDelayed({
+            val e = ProxyVpnService.error
+            if (e != null) UiKit.toastMake(this, T("اتصال نشد: ", "Failed: ", "失败：") + e.take(120), Toast.LENGTH_LONG).show()
+            drawProfiles(); paint()
+        }, 2500)
+    }
+    private var orbStatus: TextView? = null
+    @Volatile private var progDone = 0; @Volatile private var progTotal = 0
+
+    private fun paintOrbStatus() {
+        val o = orbStatus ?: return
+        val a = DnsVpnService.active
+        when {
+            running -> {
+                val pct = if (progTotal > 0) progDone * 100 / progTotal else 0
+                o.setTextColor(R1)
+                o.text = T("در حال پیدا کردن بهترین DNS برای ", "Finding the best DNS for ", "正在为 ") + GAMES[game].name + T("…", "…", " 查找最佳 DNS…") +
+                    "\n" + (if (progTotal > 0) T("تست شده: ", "Tested: ", "已测试：") + "$progDone / $progTotal  ·  $pct%" else T("گرفتن لیست DNS…", "Loading DNS list…", "正在获取 DNS 列表…"))
+            }
+            a == null && ProxyVpnService.active != null -> {
+                val sec = (System.currentTimeMillis() - ProxyVpnService.since) / 1000
+                o.setTextColor(FG)
+                o.text = "🛡 " + T("وصل به ", "Connected to ", "已连接 ") + ProxyVpnService.active + " · " + ProxyVpnService.kind +
+                    "\n" + T("مدت اتصال: ", "Uptime: ", "时长：") + "%02d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) +
+                    "\n" + speedLine() + "\n" + totalLine()
+            }
+            a != null -> {
+                val sec = (System.currentTimeMillis() - DnsVpnService.since) / 1000
+                val lp = DnsVpnService.livePing
+                o.setTextColor(FG)
+                o.text = T("متصل به ", "Connected to ", "已连接 ") + a + (if (DnsVpnService.label.isNotEmpty()) " · ${DnsVpnService.label}" else "") +
+                    "\n" + T("پینگ: ", "Ping: ", "延迟：") + (if (lp >= 0) "$lp ms" else if (gamePing >= 0) "$gamePing ms" else "—") +
+                    "  ·  " + T("مدت اتصال: ", "Uptime: ", "时长：") + "%02d:%02d:%02d".format(sec / 3600, sec / 60 % 60, sec % 60) +
+                    "\n" + speedLine() + "\n" + totalLine()
+            }
+            else -> { o.setTextColor(GREY); o.text = T("وصل نیستی\nبازی رو انتخاب کن و دکمه رو بزن تا بهترین DNS پیدا بشه", "Not connected\nPick a game and tap the button to find the best DNS", "未连接\n选择游戏并点击按钮查找最佳 DNS") }
+        }
+    }
+    private fun orbBg(c1: Int, c2: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(c1, c2)).apply { shape = GradientDrawable.OVAL; setStroke(dp(3), Color.argb(90, 255, 255, 255)) }
+    private lateinit var countryHint: TextView
+    @Volatile private var cancel = false
+    @Volatile private var curPool: java.util.concurrent.ExecutorService? = null
+
+    private fun setGo(searching: Boolean) {
+        val connecting = !searching && isConnecting()
+        val on = !connecting && isConnected()
+        lastGoState = if (searching) 1 else if (connecting) 3 else if (on) 2 else 0
+        try {
+            val lbl: CharSequence = if (searching) T("لغو", "Cancel", "取消") else if (connecting) T("در حال\nاتصال…", "Connecting…", "连接中…") else if (on) T("متصل", "Connected", "已连接") else T("پیدا کردن\nDNS", "Find\nDNS", "查找\nDNS")
+            val k = if (searching) "close" else if (connecting) "bolt" else if (on) "check" else "play"
+            go.text = android.text.SpannableStringBuilder().append("o", IconSpan(IconDrawable(k, if (searching) Color.WHITE else ON_ACC), dp(30)), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE).append("\n").append(lbl)
+        } catch (_: Throwable) { go.text = if (searching) "✕\n" + T("لغو", "Cancel", "取消") else if (on) "✓\n" + T("متصل", "Connected", "已连接") else "▶\n" + T("پیدا کردن\nDNS", "Find\nDNS", "查找\nDNS") }
+        go.background = if (searching) orbBg(Color.argb(255, 60, 60, 60), Color.argb(255, 15, 15, 15)) else if (on) orbBg(lighten(GOOD), darken(GOOD)) else orbBg(AC_L, AC_D)
+        go.setTextColor(if (searching) Color.WHITE else ON_ACC)
+        radar.color = if (on) GOOD else R1
+        pulse?.color = if (searching) GREY else R1
+        radar.mode = if (searching || connecting) 1 else if (on) 2 else 0
+        setPulse(searching || connecting)
+        paintOrbStatus()
+    }
+    private fun lighten(c0: Int) = Color.rgb(minOf(255, Color.red(c0) + 50), minOf(255, Color.green(c0) + 50), minOf(255, Color.blue(c0) + 50))
+    private fun darken(c0: Int) = Color.rgb(Color.red(c0) * 5 / 10, Color.green(c0) * 5 / 10, Color.blue(c0) * 5 / 10)
+
+    @Volatile private var gen = 0
+    private val live = java.util.Collections.synchronizedList(ArrayList<Report>())
+
+    private fun stopSearch() {
+        cancel = true; gen++; curPool?.shutdownNow(); curPool = null
+        running = false; setGo(false)
+        val reps = synchronized(live) { live.toList() }.filter { it.stable }.sortedBy { it.score }
+        showResults(reps)
+        status.text = T("لغو شد · ${reps.size} DNS خوب تا اینجا", "Cancelled · ${reps.size} good DNS so far", "已取消 · 目前 ${reps.size} 个优质 DNS")
+    }
+
+    private fun quickOff() {
+        buzz(); connectingSince = 0
+        if (ProxyVpnService.active != null) ProxyVpnService.stop(this)
+        DnsVpnService.stop(this); DnsVpnService.active = null; DnsVpnService.label = ""
+        gamePing = -1; dnsPing = -1
+        radar.mode = 0; setGo(false)
+        status.text = T("قطع شد", "Disconnected", "已断开")
+    }
+
+    private fun resetAll() {
+        if (ProxyVpnService.active != null) ProxyVpnService.stop(this)
+        saveCustom(emptyList())
+        cancel = true; gen++; curPool?.shutdownNow(); curPool = null; running = false
+        if (DnsVpnService.active != null) {
+            DnsVpnService.stop(this); DnsVpnService.active = null; DnsVpnService.label = ""
+            DnsVpnService.queries.set(0); DnsVpnService.fails.set(0); DnsVpnService.totalMs.set(0)
+        }
+        gamePing = -1; dnsPing = -1; game = 0
+        recreate()
+    }
+
+    private fun showResults(reps: List<Report>) {
+        results.removeAllViews()
+        var n = 0; var lastCat = ""
+        reps.forEach { r ->
+            val cat = verdict(r).first
+            if (cat != lastCat) { lastCat = cat; results.addView(text("— $cat —", 15f, verdict(r).second).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, dp(6)) }) }
+            results.addView(rowCard(++n, r))
+        }
+    }
+
+    private fun refresh() {
+        results.removeAllViews(); status.text = ""
+        paint(); start()
+    }
+
+    private fun settings() {
+        val p = getSharedPreferences("s", MODE_PRIVATE)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL
+            layoutDirection = if (LANG == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
+        var changed = false
+        var dlg: android.app.Dialog? = null
+        fun group(icon: String, title: String, opts: List<String>, sel: Int, onPick: (Int) -> Unit): () -> Int {
+            var cur = sel
+            val card = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(12), dp(10), dp(12), dp(12)) }
+            card.addView(text(ico(icon, title, R1, 14f), 14f, R1).apply { setPadding(0, 0, 0, dp(8)) })
+            val row = LinearLayout(this)
+            val bs = ArrayList<TextView>()
+            fun paintG() = bs.forEachIndexed { i, t ->
+                t.background = if (i == cur) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1)).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(2), AC_S) }
+                    else GradientDrawable().apply { setColor(CH); cornerRadius = dp(20).toFloat(); setStroke(dp(1), ST1) }
+                t.setTextColor(if (i == cur) ON_ACC else FG); t.elevation = if (i == cur) dp(6).toFloat() else 0f
+            }
+            opts.forEachIndexed { i, o ->
+                val t = text(o, 13f).apply { gravity = Gravity.CENTER; setOnClickListener { if (cur != i) { cur = i; paintG(); onPick(i); changed = true } } }
+                bs.add(t); row.addView(t, LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = if (i < opts.size - 1) dp(6) else 0 })
+            }
+            paintG(); card.addView(row)
+            box.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+            return { cur }
+        }
+        val langs = group("globe", T("زبان", "Language", "语言"), listOf("فارسی", "English", "中文"), LANG) { p.edit().putInt("lang", it).apply(); LANG = it; dlg?.dismiss() }
+        val themeG = group("moon", T("حالت نمایش", "Appearance", "显示模式"), listOf(T("تیره", "Dark", "深色"), T("روشن", "Light", "浅色")), if (DARK) 0 else 1) { DARK = it == 0; p.edit().putBoolean("dark", DARK).apply(); dlg?.dismiss() }
+        val maxOpts = listOf(100L, 150L, 200L)
+        val maxG = group("chart", T("حداکثر پینگ قابل قبول", "Max acceptable ping", "最大可接受延迟"), maxOpts.map { "$it ms" }, maxOpts.indexOf(MAX_PING).coerceAtLeast(0)) { MAX_PING = maxOpts[it]; p.edit().putLong("max", MAX_PING).apply() }
+        // ---- accent color ----
+        try {
+            val ccard = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(12), dp(10), dp(12), dp(12)) }
+            ccard.addView(text(ico("palette", T("رنگ پوسته", "Theme color", "主题颜色"), R1, 14f), 14f, R1).apply { setPadding(0, 0, 0, dp(8)) })
+            // wrapping grid of round swatches; column count from the dialog width so it fits narrow screens
+            val wdp = (resources.displayMetrics.widthPixels / resources.displayMetrics.density).toInt()
+            val cols = ((wdp - 110) / 62).coerceIn(4, 7)
+            val grid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+            var row: LinearLayout? = null
+            Theme.SWATCH.forEachIndexed { i, hex ->
+                if (i % cols == 0) { row = LinearLayout(this); grid.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = if (i == 0) 0 else dp(8) }) }
+                val sw = try { Color.parseColor(hex) } catch (_: Throwable) { R1 }
+                val sel = i == ACCENT
+                val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL
+                    setOnClickListener { if (ACCENT != i) { ACCENT = i; p.edit().putInt("accent", i).apply(); changed = true; dlg?.dismiss() } } }
+                val fr = android.widget.FrameLayout(this)
+                fr.addView(View(this).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(Color.TRANSPARENT); if (sel) setStroke(dp(2), FG) } },
+                    android.widget.FrameLayout.LayoutParams(dp(42), dp(42), Gravity.CENTER))
+                fr.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(lighten(sw), sw, darken(sw))).apply { shape = GradientDrawable.OVAL; setStroke(dp(1), Color.argb(70, 255, 255, 255)) }
+                    elevation = if (sel) dp(6).toFloat() else dp(2).toFloat() }, android.widget.FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+                if (sel) fr.addView(ImageView(this).apply { setImageDrawable(IconDrawable("check", Color.WHITE)); elevation = dp(7).toFloat(); setPadding(dp(7), dp(7), dp(7), dp(7)) },
+                    android.widget.FrameLayout.LayoutParams(dp(34), dp(34), Gravity.CENTER))
+                col.addView(fr, LinearLayout.LayoutParams(dp(44), dp(44)))
+                col.addView(text(Theme.NAMES.getOrNull(i)?.getOrNull(LANG.coerceIn(0, 2)) ?: "", 10f, if (sel) FG else GREY).apply { gravity = Gravity.CENTER; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END; setPadding(0, dp(2), 0, 0) })
+                row?.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+            }
+            val rem = Theme.SWATCH.size % cols
+            if (rem != 0) repeat(cols - rem) { row?.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f)) }
+            ccard.addView(grid)
+            box.addView(ccard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        } catch (_: Throwable) {}
+        group("swap", T("تعویض خودکار سرور (وقتی کانفیگ از کار بیفته)", "Auto failover (switch when a config dies)", "自动切换（配置失效时）"), listOf(T("روشن", "On", "开"), T("خاموش", "Off", "关")), if (p.getBoolean("failover", true)) 0 else 1) { p.edit().putBoolean("failover", it == 0).apply() }
+        // ---- saved DNS ----
+        val scard = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(12), dp(10), dp(12), dp(12)) }
+        scard.addView(text(ico("disk", T("DNSهای ذخیره‌شده", "Saved DNS", "已保存的 DNS"), R1, 14f), 14f, R1).apply { setPadding(0, 0, 0, dp(4)) })
+        val slist = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun drawSaved() {
+            slist.removeAllViews()
+            val l = savedList()
+            if (l.isEmpty()) slist.addView(text(T("هنوز چیزی ذخیره نکردی. توی «افزودن DNS دستی» دکمهٔ 💾 رو بزن.", "Nothing saved yet. Tap 💾 under manual DNS.", "尚未保存。请在手动 DNS 中点击 💾。"), 12f, GREY).apply { setPadding(0, dp(4), 0, 0) })
+            l.forEach { ip ->
+                val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = GradientDrawable().apply { setColor(CH); cornerRadius = dp(12).toFloat(); setStroke(dp(1), ST1) }; setPadding(dp(10), dp(4), dp(6), dp(4)) }
+                r.addView(text(ip, 15f, FG).apply { textDirection = View.TEXT_DIRECTION_LTR }, LinearLayout.LayoutParams(0, -2, 1f))
+                r.addView(text(T("اتصال", "Connect", "连接"), 12.5f, ON_ACC).apply { gravity = Gravity.CENTER; background = accent(10); elevation = dp(4).toFloat()
+                    setOnClickListener { dlg?.dismiss(); setDns(ip, null, T("ذخیره‌شده", "Saved", "已保存")) } }, LinearLayout.LayoutParams(dp(64), dp(34)).apply { marginEnd = dp(6) })
+                r.addView(text("✕", 14f, BAD).apply { gravity = Gravity.CENTER; setOnClickListener { saveSaved(savedList().apply { remove(ip) }); drawSaved() } }, LinearLayout.LayoutParams(dp(34), dp(34)))
+                slist.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            }
+        }
+        drawSaved(); scard.addView(slist)
+        box.addView(scard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        try { extraSettings(box) } catch (_: Throwable) {}
+        box.addView(text(T("تغییرات خودکار ذخیره می‌شن", "Changes save automatically", "更改会自动保存"), 11f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0) })
+        // ---- update ----
+        fun chip(t: CharSequence, click: () -> Unit) = chipV(t, click)
+        val ucard = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(12), dp(10), dp(12), dp(12)) }
+        val cur = try { packageManager.getPackageInfo(packageName, 0).versionName } catch (e: Exception) { "" }
+        ucard.addView(text(ico("download", T("بروزرسانی", "Updates", "更新"), R1, 14f), 14f, R1).apply { setPadding(0, 0, 0, dp(4)) })
+        ucard.addView(text(T("نسخهٔ نصب‌شده: ", "Installed version: ", "已安装版本：") + cur, 12.5f, GREY).apply { setPadding(0, 0, 0, dp(8)) })
+        ucard.addView(chip(ico("refresh", T("بررسی بروزرسانی", "Check for update", "检查更新"), ON_ACC, 14f)) { UiKit.toastMake(this, T("در حال بررسی…", "Checking…", "检查中…"), Toast.LENGTH_SHORT).show(); Updater.check(this, LANG == 0, true) }.apply {
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(AC_L, AC_D)).apply { cornerRadius = dp(14).toFloat(); setStroke(dp(1), AC_S) }; setTextColor(ON_ACC); textSize = 14f; elevation = dp(8).toFloat() },
+            LinearLayout.LayoutParams(-1, dp(46)).apply { bottomMargin = dp(4) })
+        box.addView(ucard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        box.addView(View(this), LinearLayout.LayoutParams(-1, dp(4)))
+        val h = UiKit.themedDialog(this, T("تنظیمات", "Settings", "设置"), null, "gear", T("بستن", "Close", "关闭"), null, content = box,
+            onDismiss = { if (changed && !running) recreate() })
+        dlg = h?.dialog
+    }
+
+    private fun sCard(kind: String, title: String): LinearLayout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(12), dp(10), dp(12), dp(12))
+        addView(text(ico(kind, title, R1, 14f), 14f, R1).apply { setPadding(0, 0, 0, dp(6)) }) }
+
+    private fun extraSettings(box: LinearLayout) {
+        val lp = { LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) } }
+        // usage
+        val us = sCard("chart", T("مصرف روزانه (۷ روز اخیر، وقتی وصل بودی)", "Daily usage (last 7 days, while connected)", "每日用量（近 7 天，连接期间）"))
+        Usage.sample(this, true)
+        val wk = Usage.week(this)
+        us.addView(BarChart(this, wk, R1, GREY), LinearLayout.LayoutParams(-1, dp(130)))
+        us.addView(text(T("مجموع هفته: ", "Week total: ", "本周合计：") + fmtB(wk.sumOf { it.second }) + "   ·   " + T("امروز: ", "Today: ", "今天：") + fmtB(wk.last().second), 12f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
+        box.addView(us, lp())
+    }
+
+    // ================= Speed test tab =================
+    private var spEngine: SpeedEngine? = null
+    private var spGauge: SpeedGauge? = null
+    private var spGraph: SpeedGraph? = null
+    private var spBtn: TextView? = null
+    private var spRing: PulseRing? = null
+    private var spPulseAnim: android.animation.ValueAnimator? = null
+    private var spPhaseTv: TextView? = null
+    private var spRoute: TextView? = null
+    private var spResult: LinearLayout? = null
+    private val spTiles = ArrayList<LinearLayout>()
+    private val spVals = ArrayList<TextView>()
+    private val spSubs = ArrayList<TextView>()
+    private var spPing = -1.0; private var spJit = -1.0; private var spDown = -1.0; private var spUp = -1.0
+
+    private fun tabLabel(kind: String, label: CharSequence, color: Int): CharSequence = try {
+        val px = (12f * 1.55f * resources.displayMetrics.scaledDensity).toInt()
+        android.text.SpannableStringBuilder().append("o", IconSpan(IconDrawable(kind, color), px), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE).append("\n").append(label)
+    } catch (_: Throwable) { label }
+
+    private fun routeText() = if (ProxyVpnService.active != null && ProxyVpnService.ready) T("مسیر: از طریق ", "Route: via ", "路线：经由 ") + (ProxyVpnService.kind.ifEmpty { "Proxy" }) + " (SOCKS 127.0.0.1:10808)"
+        else T("مسیر: اینترنت مستقیم", "Route: direct internet", "路线：直连")
+
+    private fun speedPage(): View {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = border(); setPadding(dp(12), dp(10), dp(12), dp(14)) }
+        val hdr = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        hdr.addView(text(ico("bolt", T("تست سرعت", "Speed test", "测速"), R1, 15f), 15f, R1), LinearLayout.LayoutParams(0, -2, 1f))
+        hdr.addView(text("Cloudflare", 11f, ON_ACC).apply { gravity = Gravity.CENTER; background = accent(10); setPadding(dp(10), dp(3), dp(10), dp(3)) })
+        box.addView(hdr)
+        spRoute = text(routeText(), 11f, GREY).apply { setPadding(0, dp(3), 0, 0) }
+        box.addView(spRoute)
+        // gauge
+        val g = SpeedGauge(this, AC_D, R1, AC_L, ST1, FG, GREY, font, try { UiKit.num(this) } catch (_: Throwable) { font }, DARK).apply { unit = "Mbps"; caption = "READY" }
+        spGauge = g
+        box.addView(g, LinearLayout.LayoutParams(-1, dp(290)).apply { topMargin = dp(4) })
+        spPhaseTv = text(T("دکمهٔ شروع رو بزن", "Tap START", "点击开始"), 13f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, 0, 0, dp(6)) }
+        box.addView(spPhaseTv, LinearLayout.LayoutParams(-1, -2))
+        // big pulsing START button
+        val fr = android.widget.FrameLayout(this)
+        val ring = PulseRing(this).apply { color = R1; baseR = dp(52).toFloat() }
+        spRing = ring
+        fr.addView(ring, android.widget.FrameLayout.LayoutParams(-1, dp(170), Gravity.CENTER))
+        val b = text("", 18f, ON_ACC).apply { gravity = Gravity.CENTER; elevation = dp(12).toFloat(); letterSpacing = 0.08f
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { shape = GradientDrawable.OVAL; setStroke(dp(3), Color.argb(110, 255, 255, 255)) }
+            setOnClickListener { buzz(); if (spEngine != null) speedCancel(true) else speedStart() } }
+        spBtn = b
+        fr.addView(b, android.widget.FrameLayout.LayoutParams(dp(112), dp(112), Gravity.CENTER))
+        // reset + restart button, right next to START (same gradient style, smaller)
+        val rb = ImageButton(this).apply { setImageDrawable(IconDrawable("refresh", ON_ACC)); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(12), dp(12), dp(12), dp(12)); elevation = dp(10).toFloat()
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { shape = GradientDrawable.OVAL; setStroke(dp(2), Color.argb(110, 255, 255, 255)) }
+            contentDescription = T("شروع دوباره", "Restart test", "重新测试")
+            setOnClickListener { buzz(); speedRestart() } }
+        fr.addView(rb, android.widget.FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER).apply { leftMargin = dp(96) })
+        box.addView(fr, LinearLayout.LayoutParams(-1, dp(170)))
+        // three stat tiles
+        val row = LinearLayout(this)
+        val defs = listOf(Triple("timer", T("پینگ", "Ping", "延迟"), "ms"), Triple("download", T("دانلود", "Download", "下载"), "Mbps"), Triple("upload", T("آپلود", "Upload", "上传"), "Mbps"))
+        spTiles.clear(); spVals.clear(); spSubs.clear()
+        defs.forEachIndexed { i, (ic, lab, u) ->
+            val t = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(4), dp(8), dp(4), dp(8))
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(14).toFloat(); setStroke(dp(1), ST1) } }
+            t.addView(text(ico(ic, lab, R1, 12f), 12f, GREY).apply { gravity = Gravity.CENTER; maxLines = 1 })
+            val v = text("—", 22f, FG, true).apply { gravity = Gravity.CENTER; maxLines = 1; setShadowLayer(dp(6).toFloat(), 0f, 0f, Color.argb(120, Color.red(R1), Color.green(R1), Color.blue(R1))) }
+            t.addView(v)
+            val sub = text(u, 10.5f, GREY).apply { gravity = Gravity.CENTER; maxLines = 1 }
+            t.addView(sub)
+            spTiles.add(t); spVals.add(v); spSubs.add(sub)
+            row.addView(t, LinearLayout.LayoutParams(0, -2, 1f).apply { marginEnd = if (i < 2) dp(6) else 0 })
+        }
+        box.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        // live graph
+        val gc = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(8), dp(6), dp(8), dp(6)) }
+        gc.addView(text(ico("chart", T("نمودار زندهٔ سرعت", "Live speed graph", "实时速度曲线"), R1, 12f), 12f, GREY))
+        val gr = SpeedGraph(this, R1, AC_L, Color.argb(if (DARK) 46 else 60, Color.red(GREY), Color.green(GREY), Color.blue(GREY)), GREY, try { UiKit.num(this) } catch (_: Throwable) { font })
+        spGraph = gr
+        gc.addView(gr, LinearLayout.LayoutParams(-1, dp(110)))
+        box.addView(gc, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        // result summary
+        val res = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; visibility = View.GONE; setPadding(dp(14), dp(12), dp(14), dp(12)) }
+        spResult = res
+        box.addView(res, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+        box.addView(text(T("پینگ: میانهٔ ۲۰ درخواست روی یک اتصال باز (بدون ۲ درخواست اول)، جیتر: میانگین اختلاف نمونه‌های پشت‌سرهم. دانلود: اول یه تست کوتاه، بعد ۶ اتصال موازی (~۱۰ ثانیه) و آپلود با ۴ اتصال (~۸ ثانیه)؛ ثانیه‌های اول حذف و نتیجه با میانگین مقاوم پنجره‌های ۱ ثانیه‌ای حساب می‌شه. اگه وایرگارد یا کانفیگ وصل باشه، تست از همون مسیر انجام می‌شه.",
+            "Ping: median of 20 requests on one kept-alive connection (first 2 dropped); jitter: mean difference of consecutive samples. Download: short probe, then 6 parallel streams (~10 s); upload: 4 streams (~8 s). Warm-up is ignored and the result is a robust average of 1 s windows. When WireGuard or a config is connected, the test goes through it.",
+            "延迟：同一长连接上 20 次请求的中位数（去掉前 2 次）；抖动：相邻样本差的平均值。下载先短测，再 6 路并行（约 10 秒）；上传 4 路（约 8 秒）。忽略预热阶段，结果为 1 秒窗口的稳健平均。连接 WireGuard 或配置时将经由其测试。"), 11f, GREY).apply { setPadding(0, dp(10), 0, 0); setLineSpacing(0f, 1.2f) })
+        speedIdle()
+        return box
+    }
+
+    private fun spTileActive(k: Int) {
+        spTiles.forEachIndexed { i, t -> (t.background as? GradientDrawable)?.setStroke(dp(if (i == k) 2 else 1), if (i == k) R1 else ST1); t.elevation = if (i == k) dp(6).toFloat() else 0f }
+    }
+
+    private fun spButton(running: Boolean) {
+        spBtn?.text = if (running) ico("stop", T("توقف", "STOP", "停止"), ON_ACC, 17f) else ico("play", if (spDown >= 0) T("دوباره", "AGAIN", "再测") else T("شروع", "START", "开始"), ON_ACC, 18f)
+    }
+
+    /** Pulsing START button: slow while idle, fast while testing. Only runs while the tab is shown. */
+    private fun spPulse(on: Boolean) {
+        try {
+            spPulseAnim?.cancel(); spPulseAnim = null
+            if (!on) { spRing?.progress = -1f; spBtn?.scaleX = 1f; spBtn?.scaleY = 1f; return }
+            spPulseAnim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
+                duration = if (spEngine != null) 900 else 1700; repeatCount = android.animation.ValueAnimator.INFINITE; interpolator = android.view.animation.LinearInterpolator()
+                addUpdateListener { a -> val f = a.animatedValue as Float; spRing?.progress = f
+                    val s = 1f + 0.05f * Math.sin(f * 2 * Math.PI).toFloat(); spBtn?.scaleX = s; spBtn?.scaleY = s }
+                start()
+            }
+        } catch (_: Throwable) {}
+    }
+
+    private fun speedIdle() {
+        spButton(false); spTileActive(-1)
+        spGauge?.apply { active = false; upload = false; target = 0f; number = ""; unit = "Mbps"; caption = "READY"; invalidate() }
+    }
+
+    private fun speedCancel(byUser: Boolean) {
+        val e = spEngine ?: return
+        spEngine = null
+        try { e.cancel() } catch (_: Throwable) {}
+        speedIdle()
+        spPhaseTv?.setTextColor(GREY); spPhaseTv?.text = if (byUser) T("تست متوقف شد", "Test stopped", "测试已停止") else T("دکمهٔ شروع رو بزن", "Tap START", "点击开始")
+        if (byUser) spPulse(true)
+    }
+
+    /** Cancels any running test and resets everything to the idle state (no new test). */
+    private fun speedRestart() {
+        try {
+            spEngine?.let { e -> spEngine = null; try { e.cancel() } catch (_: Throwable) {} }
+            spPing = -1.0; spJit = -1.0; spDown = -1.0; spUp = -1.0
+            spVals.forEach { it.text = "—"; it.setTextColor(FG) }; spSubs.getOrNull(0)?.text = "ms"; spSubs.getOrNull(1)?.text = "Mbps"; spSubs.getOrNull(2)?.text = "Mbps"
+            spGraph?.clear(); spResult?.removeAllViews(); spResult?.visibility = View.GONE
+            speedIdle()
+            spRoute?.text = routeText()
+            spPhaseTv?.setTextColor(GREY); spPhaseTv?.text = T("دکمهٔ شروع رو بزن", "Tap START", "点击开始")
+            spPulse(true)
+        } catch (_: Throwable) { try { spEngine = null; speedIdle() } catch (_: Throwable) {} }
+    }
+
+    private fun fmtMbps(v: Double) = if (v < 0) "✖" else if (v >= 100) "%.0f".format(v) else "%.1f".format(v)
+
+    private fun speedStart() {
+        if (spEngine != null) return
+        spPing = -1.0; spJit = -1.0; spDown = -1.0; spUp = -1.0
+        spVals.forEach { it.text = "—" }; spSubs.getOrNull(0)?.text = "ms"; spSubs.getOrNull(1)?.text = "Mbps"; spSubs.getOrNull(2)?.text = "Mbps"
+        spGraph?.clear(); spResult?.visibility = View.GONE; spRoute?.text = routeText()
+        val gauge = spGauge
+        val eng = SpeedEngine(object : SpeedEngine.Listener {
+            override fun onPhase(phase: Int) {
+                spTileActive(phase)
+                spPhaseTv?.setTextColor(R1)
+                spPhaseTv?.text = when (phase) { 0 -> T("در حال اندازه‌گیری پینگ و جیتر…", "Measuring ping & jitter…", "正在测量延迟与抖动…")
+                    1 -> T("در حال تست دانلود (چند اتصال موازی)…", "Testing download (parallel streams)…", "正在测试下载（多路并行）…")
+                    else -> T("در حال تست آپلود (۴ اتصال موازی)…", "Testing upload (4 streams)…", "正在测试上传（4 路）…") }
+                gauge?.apply { active = true; when (phase) {
+                    0 -> { upload = false; unit = "ms"; number = "…"; caption = "PING"; target = 0f }
+                    1 -> { upload = false; unit = "Mbps"; number = ""; caption = "DOWNLOAD"; target = 0f }
+                    else -> { upload = true; unit = "Mbps"; number = ""; caption = "UPLOAD"; target = 0f } }; invalidate() }
+            }
+            override fun onPing(ms: Double, jitter: Double, done: Boolean) {
+                spPing = ms; spJit = jitter
+                spVals.getOrNull(0)?.apply { text = "%.0f".format(ms); setTextColor(pingColor(ms.toLong())) }
+                spSubs.getOrNull(0)?.text = "ms · " + T("جیتر ", "jitter ", "抖动 ") + "%.0f".format(jitter)
+                gauge?.apply { number = "%.0f".format(ms); target = ms.toFloat().coerceIn(0f, 500f); invalidate() }
+            }
+            override fun onSample(phase: Int, mbps: Double, tSec: Double) {
+                gauge?.target = mbps.toFloat(); gauge?.invalidate()
+                spVals.getOrNull(phase)?.text = fmtMbps(mbps)
+                spGraph?.add(phase == 2, tSec.toFloat(), mbps.toFloat())
+            }
+            override fun onDone(ping: Double, jitter: Double, down: Double, up: Double, viaProxy: Boolean) {
+                spEngine = null
+                spDown = down; spUp = up
+                spVals.getOrNull(1)?.text = fmtMbps(down); spVals.getOrNull(2)?.text = fmtMbps(up)
+                spTileActive(-1); spButton(false)
+                gauge?.apply { active = false; upload = false; target = maxOf(0.0, down).toFloat(); number = ""; unit = "Mbps"; caption = "DOWNLOAD"; invalidate() }
+                spPhaseTv?.setTextColor(GOOD); spPhaseTv?.text = T("تست تموم شد", "Test complete", "测试完成")
+                showSpeedResult(ping, jitter, down, up, viaProxy)
+                spPulse(true); buzz()
+            }
+            override fun onError(msg: String) {
+                spEngine = null; speedIdle(); spPulse(true)
+                spPhaseTv?.setTextColor(BAD); spPhaseTv?.text = msg
+            }
+        })
+        spEngine = eng
+        spButton(true); spPulse(true)
+        try { eng.start() } catch (_: Throwable) { spEngine = null; speedIdle() }
+    }
+
+    private fun showSpeedResult(ping: Double, jitter: Double, down: Double, up: Double, viaProxy: Boolean) {
+        val r = spResult ?: return
+        r.removeAllViews()
+        val (grade, col, desc) = when {
+            ping in 0.0..60.0 && jitter <= 15 && down >= 10 -> Triple(T("عالی برای گیم", "Excellent for gaming", "非常适合游戏"), GOOD,
+                T("پینگ پایین و پایدار؛ مناسب بازی‌های رقابتی مثل پابجی و کالاف.", "Low, stable ping; great for competitive games like PUBG and COD.", "延迟低且稳定，适合 PUBG、COD 等竞技游戏。"))
+            ping in 0.0..120.0 && jitter <= 40 && down >= 3 -> Triple(T("خوب", "Good", "良好"), MID,
+                T("برای بیشتر بازی‌ها قابل قبوله؛ ممکنه گاهی لگ حس کنی.", "Fine for most games; you may feel occasional lag.", "大多数游戏可用，偶尔可能卡顿。"))
+            else -> Triple(T("ضعیف", "Poor", "较差"), BAD,
+                T("پینگ یا نوسان بالاست؛ یه DNS یا سرور دیگه رو امتحان کن.", "High ping or jitter; try another DNS or server.", "延迟或抖动较高，请尝试其他 DNS 或服务器。"))
+        }
+        r.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.argb(if (DARK) 60 else 30, Color.red(col), Color.green(col), Color.blue(col)), CARD)).apply { cornerRadius = dp(16).toFloat(); setStroke(dp(2), col) }
+        r.addView(text(T("نتیجه", "Result", "结果"), 12f, GREY).apply { gravity = Gravity.CENTER })
+        r.addView(text(grade, 24f, col).apply { gravity = Gravity.CENTER; setShadowLayer(dp(10).toFloat(), 0f, 0f, col) })
+        r.addView(text(desc, 12.5f, FG).apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, dp(8)); setLineSpacing(0f, 1.2f) })
+        val line = T("پینگ ", "Ping ", "延迟 ") + "%.0f ms".format(ping) + "  ·  " + T("جیتر ", "Jitter ", "抖动 ") + "%.0f ms".format(jitter) +
+            "\n⬇ " + fmtMbps(down) + " Mbps   ·   ⬆ " + fmtMbps(up) + " Mbps"
+        r.addView(text(line, 13f, FG, true).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.25f) })
+        r.addView(text(if (viaProxy) T("از طریق اتصال وایرگارد/کانفیگ", "Through the WireGuard/config connection", "经由 WireGuard/配置连接") else T("اینترنت مستقیم", "Direct internet", "直连"), 11f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
+        r.visibility = View.VISIBLE
+    }
+
+    // ================= Config scan chooser (app-styled) =================
+    private fun scanQr() {
+        try {
+            val d = android.app.Dialog(this)
+            d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE)
+            val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(14), dp(16), dp(16))
+                background = UiKit.cardBg(this@MainActivity); setPadding(dp(22), dp(20), dp(22), dp(20))
+                layoutDirection = if (LANG == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
+            val hdr = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+            hdr.addView(text(ico("camera", T("اسکن QR کانفیگ", "Scan config QR", "扫描配置二维码"), R1, 16f), 16f, R1), LinearLayout.LayoutParams(0, -2, 1f))
+            hdr.addView(ImageButton(this).apply { setImageDrawable(IconDrawable("close", GREY)); background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(CH); setStroke(dp(1), ST1) }
+                setPadding(dp(8), dp(8), dp(8), dp(8)); scaleType = ImageView.ScaleType.FIT_CENTER; setOnClickListener { d.dismiss() } }, LinearLayout.LayoutParams(dp(34), dp(34)))
+            box.addView(hdr)
+            box.addView(View(this).apply { background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(Color.TRANSPARENT, R1, Color.TRANSPARENT)) }, LinearLayout.LayoutParams(-1, dp(2)).apply { topMargin = dp(8); bottomMargin = dp(4) })
+            box.addView(text(T("کد QR کانفیگ (vless / vmess / trojan / ss) رو با دوربین اسکن کن یا از یه عکس / اسکرین‌شات بخون.", "Scan a config QR (vless / vmess / trojan / ss) with the camera or read it from an image / screenshot.", "用相机扫描配置二维码，或从图片/截图读取。"), 12f, GREY).apply { setLineSpacing(0f, 1.2f); setPadding(0, dp(4), 0, dp(6)) })
+            fun option(icon: String, title: String, sub: String, click: () -> Unit): View {
+                val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(10), dp(12), dp(10)); elevation = dp(4).toFloat()
+                    background = raisedBg(16)
+                    setOnTouchListener { v, e -> when (e.action) { android.view.MotionEvent.ACTION_DOWN -> { v.scaleX = .97f; v.scaleY = .97f }
+                        android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { v.scaleX = 1f; v.scaleY = 1f } }; false }
+                    setOnClickListener { d.dismiss(); click() } }
+                r.addView(ImageView(this).apply { setImageDrawable(IconDrawable(icon, ON_ACC)); setPadding(dp(10), dp(10), dp(10), dp(10)); elevation = dp(6).toFloat()
+                    background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { shape = GradientDrawable.OVAL; setStroke(dp(1), AC_S) } }, LinearLayout.LayoutParams(dp(46), dp(46)))
+                val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, dp(12), 0) }
+                col.addView(text(title, 15f, FG)); col.addView(text(sub, 11.5f, GREY))
+                r.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
+                r.addView(text(if (LANG == 0) "‹" else "›", 22f, R1))
+                return r
+            }
+            box.addView(option("camera", T("دوربین", "Camera", "相机"), T("اسکن زنده با دوربین گوشی", "Live scan with the phone camera", "使用相机实时扫描")) {
+                if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+                    requestPermissions(arrayOf(android.Manifest.permission.CAMERA), 12)
+                else startActivityForResult(Intent(this, ScanActivity::class.java), 45)
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            box.addView(option("image", T("از عکس / اسکرین‌شات", "From image / screenshot", "从图片 / 截图"), T("انتخاب عکسی که کد QR داره", "Pick a picture that contains the QR", "选择包含二维码的图片")) {
+                try { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), 43) } catch (_: Throwable) { UiKit.toastMake(this, T("باز نشد", "Couldn't open", "无法打开"), Toast.LENGTH_SHORT).show() }
+            }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+            box.addView(UiKit.secondaryBtn(this, T("بستن", "Close", "关闭")).apply { setOnClickListener { d.dismiss() } }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(12) })
+            d.setContentView(box)
+            d.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(Color.TRANSPARENT))
+            d.show()
+            d.window?.setLayout((resources.displayMetrics.widthPixels * 0.9f).toInt(), android.view.ViewGroup.LayoutParams.WRAP_CONTENT)
+        } catch (_: Throwable) {
+            try { startActivityForResult(Intent(Intent.ACTION_GET_CONTENT).setType("image/*"), 43) } catch (_: Throwable) {}
+        }
+    }
+
+    private var hadData = false
+    private fun whatsNew(force: Boolean = false) {
+        try {
+            val p = getSharedPreferences("s", MODE_PRIVATE)
+            val cur = packageManager.getPackageInfo(packageName, 0).versionName ?: ""
+            val seen = p.getString("seenver", null)
+            if (!force) {
+                if (seen == cur) return
+                p.edit().putString("seenver", cur).apply()
+                // fresh install (no older data): don't show
+                if (seen == null && !hadData) return
+            }
+            UiKit.themedDialog(this, T("تازه‌های نسخهٔ ", "What's new in ", "新版本 ") + cur, WHATS_NEW, "bolt", T("عالیه", "Great", "好的"), null)
+        } catch (_: Throwable) {}
+    }
+
+    /** Gaming intro on every launch (~2.4 s), drawn over the already-built UI; tap to skip. */
+    private fun splash() {
+        try {
+            val sv = SplashView(this, R1, AC_L, AC_D, try { UiKit.display(this) } catch (_: Throwable) { font }, T("قوی‌ترین DNS برای بازی", "THE STRONGEST DNS FOR GAMING", "游戏最强 DNS"),
+                BG, FG, fontR ?: font, DARK)
+            val f = android.widget.FrameLayout(this).apply { setBackgroundColor(BG); isClickable = true }
+            f.addView(sv, android.widget.FrameLayout.LayoutParams(-1, -1))
+            addContentView(f, android.view.ViewGroup.LayoutParams(-1, -1))
+            try { window.statusBarColor = BG; window.navigationBarColor = BG } catch (_: Throwable) {}
+            var gone = false
+            fun finish(fast: Boolean) {
+                if (gone) return; gone = true
+                try { window.statusBarColor = BG; window.navigationBarColor = BG } catch (_: Throwable) {}
+                try { f.animate().alpha(0f).scaleX(1.04f).scaleY(1.04f).setDuration(if (fast) 160 else 280).withEndAction { try { (f.parent as? android.view.ViewGroup)?.removeView(f) } catch (_: Throwable) {} }.start() }
+                catch (_: Throwable) { try { (f.parent as? android.view.ViewGroup)?.removeView(f) } catch (_: Throwable) {} }
+            }
+            f.setOnClickListener { finish(true) }
+            ui.postDelayed({ finish(false) }, sv.total)
+        } catch (_: Throwable) {}
+    }
+
+    private fun handleIntent(i: Intent?) {
+        try {
+            if (i?.action != ACTION_TOGGLE) return
+            i.action = null
+            if (DnsVpnService.active != null || ProxyVpnService.active != null) { quickOff(); paint(); return }
+            val p = getSharedPreferences("s", MODE_PRIVATE)
+            val d = p.getString("lastdns", null)
+            if (d == null) { UiKit.toastMake(this, T("اول یه بار یه DNS وصل کن", "Connect a DNS once first", "请先连接一次 DNS"), Toast.LENGTH_LONG).show(); return }
+            setDns(d, null, p.getString("lastlabel", "") ?: "")
+        } catch (_: Throwable) {}
+    }
+    override fun onNewIntent(intent: Intent?) { super.onNewIntent(intent); handleIntent(intent) }
+    override fun onDestroy() { try { speedCancel(false) } catch (_: Throwable) {}; try { ui.removeCallbacksAndMessages(null); pulseAnim?.cancel(); spPulseAnim?.cancel() } catch (_: Throwable) {}; super.onDestroy() }
+
+    private var tickN = 0
+    private fun tick() {
+        sampleSpeed()
+        listOf(wgSpd to true, cfgSpd to false).forEach { (v, wg) -> v ?: return@forEach
+            val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
+            v.visibility = if (on) View.VISIBLE else View.GONE
+            if (on) v.text = speedLine() + "\n" + totalLine() }
+        if (DnsVpnService.active != null) paintInfo()
+        try { val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
+            if (DnsVpnService.active == null) nm.cancel(7); if (ProxyVpnService.active == null) nm.cancel(8) } catch (_: Throwable) {}
+        paintOrbStatus()
+        try {
+            if (connectingSince > 0 && (isConnected() || ProxyVpnService.error != null || System.currentTimeMillis() - connectingSince > 15000)) connectingSince = 0
+            if (::radar.isInitialized && !running && goState() != lastGoState) setGo(false)
+            spark?.let { sv -> val on = DnsVpnService.active != null; sv.visibility = if (on) View.VISIBLE else View.GONE; if (on) sv.invalidate() }
+            val pn = ProxyVpnService.active
+            if (pn != lastProxyName) { val prev = lastProxyName; lastProxyName = pn; if (prev != null && pn != null) drawProfiles() }
+            tickN++
+            if (tickN % 6 == 0) { DnsWidget.update(this); Usage.sample(this) }
+        } catch (_: Throwable) {}
+        ui.postDelayed({ tick() }, 500)
+    }
+
+    private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+    private fun round(c: Int, r: Int) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
+    private fun outline() = GradientDrawable().apply { setColor(CARD); cornerRadius = dp(12).toFloat(); setStroke(dp(1), ST1) }
+    private fun accent(r: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(r).toFloat() }
+    private fun card() = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(16).toFloat(); setStroke(dp(1), ST2) }
+    private fun border() = GradientDrawable().apply { setColor(CARD); cornerRadius = dp(14).toFloat(); setStroke(dp(1), R1) }
+    private fun text(s: CharSequence, size: Float = 14f, color: Int = 0, digital: Boolean = false) =
+        TextView(this).apply { text = s; textSize = size; setTextColor(if (color == 0) FG else color); typeface = if (digital) digi else if (size <= 12.5f) (fontR ?: font) else font }
+    /** Icon + label as one CharSequence (icon drawn inline, centered). */
+    private fun ico(kind: String, label: CharSequence, color: Int, sizeSp: Float = 14f): CharSequence = try {
+        val px = (sizeSp * 1.3f * resources.displayMetrics.scaledDensity).toInt()
+        android.text.SpannableStringBuilder().append("o", IconSpan(IconDrawable(kind, color), px), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE).append("  ").append(label)
+    } catch (_: Throwable) { label }
+    private fun buzz() { try { val v = window.decorView; v.performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) android.view.HapticFeedbackConstants.CONFIRM else android.view.HapticFeedbackConstants.LONG_PRESS, android.view.HapticFeedbackConstants.FLAG_IGNORE_VIEW_SETTING) } catch (_: Throwable) {} }
+    private fun btn(t: String, click: () -> Unit) = Button(this).apply {
+        text = t; typeface = font; isAllCaps = false; textSize = 14f; setTextColor(FG); background = raisedBg(); elevation = dp(5).toFloat(); stateListAnimator = null
+        setOnClickListener { if (!running) click() }
+    }
+    private fun pingColor(ms: Long) = if (ms < 0) BAD else if (ms < 80) GOOD else if (ms < 160) MID else BAD
+    private fun say(s: String) = ui.post { status.text = s }
+
+    private fun paint() {
+        if (::radar.isInitialized && !running) setGo(false)
+        gameBtns.forEachIndexed { i, b -> b.background = if (i == game) accent(12) else outline(); b.setTextColor(if (i == game) ON_ACC else FG) }
+        paintInfo()
+    }
+
+    private fun paintInfo() {
+        val a = DnsVpnService.active
+        if (a == null) {
+            infoText.text = T("DNS چنجر: خاموش\nاز نتیجه‌ها «اتصال» رو بزن", "DNS changer: off\nTap \"Connect\" on a result", "DNS 切换：关闭\n在结果中点击“连接”")
+            infoText.setTextColor(GREY); offBtn.visibility = View.GONE; return
+        }
+        offBtn.visibility = View.VISIBLE; infoText.setTextColor(FG)
+        val sec = (System.currentTimeMillis() - DnsVpnService.since) / 1000
+        val q = DnsVpnService.queries.get(); val f = DnsVpnService.fails.get()
+        val ok = q - f
+        val avg = if (ok > 0) DnsVpnService.totalMs.get() / ok else -1
+        infoText.text = buildString {
+            append(T("● وصل · ", "● Connected · ", "● 已连接 · ") + "$a\n")
+            if (DnsVpnService.label.isNotEmpty()) append(T("سرویس: ", "Provider: ", "服务商：") + "${DnsVpnService.label}\n")
+            append(T("زمان اتصال: ", "Uptime: ", "连接时长：") + "%02d:%02d:%02d\n".format(sec / 3600, sec / 60 % 60, sec % 60))
+            append(T("درخواست‌ها: ", "Queries: ", "请求：") + "$q   " + T("ناموفق: ", "Failed: ", "失败：") + "$f\n")
+            append(T("میانگین جواب: ", "Avg response: ", "平均响应：") + (if (avg < 0) "—" else "$avg ms") + "\n")
+            append(speedLine() + "   ·   " + totalLine() + "\n")
+            append(T("پینگ DNS: ", "DNS ping: ", "DNS 延迟：") + (if (dnsPing < 0) "—" else "$dnsPing ms") + T("   پینگ بازی: ", "   Game ping: ", "   游戏延迟：") + (if (gamePing < 0) "—" else "$gamePing ms"))
+        }
+    }
+
+    private fun customList(): MutableList<String> = (getSharedPreferences("s", MODE_PRIVATE).getString("custom", "") ?: "").split(",").filter { Net.isIp(it) }.toMutableList()
+    private fun savedList(): MutableList<String> = (getSharedPreferences("s", MODE_PRIVATE).getString("saved", "") ?: "").split(",").filter { Net.isIp(it) }.toMutableList()
+    private fun saveSaved(l: List<String>) = getSharedPreferences("s", MODE_PRIVATE).edit().putString("saved", l.joinToString(",")).apply()
+    private fun saveCustom(l: List<String>) = getSharedPreferences("s", MODE_PRIVATE).edit().putString("custom", l.joinToString(",")).apply()
+
+    private fun iconBtn(name: String, always: Boolean = false, click: () -> Unit) = ImageButton(this).apply {
+        try { setImageDrawable(IconDrawable(name, R1)) } catch (_: Throwable) { try { setImageBitmap(android.graphics.BitmapFactory.decodeStream(assets.open("ui/$name.png"))); setColorFilter(R1) } catch (_: Exception) {} }
+        scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(11), dp(11), dp(11), dp(11))
+        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(23).toFloat(); setStroke(dp(1), R1) }
+        setOnClickListener { click() }
+    }
+
+    private fun manualBox(): LinearLayout {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card(); setPadding(dp(12), dp(10), dp(12), dp(12)) }
+        box.addView(text(T("➕  افزودن DNS دستی", "➕  Add DNS manually", "➕  手动添加 DNS"), 14f, R1).apply { setPadding(0, 0, 0, dp(8)) })
+        val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        val et = EditText(this).apply {
+            hint = T("مثلاً 1.1.1.1", "e.g. 1.1.1.1", "例如 1.1.1.1"); setHintTextColor(GREY); setTextColor(FG); textSize = 15f; typeface = font
+            inputType = android.text.InputType.TYPE_CLASS_TEXT; isSingleLine = true; textDirection = View.TEXT_DIRECTION_LTR
+            background = outline(); setPadding(dp(12), 0, dp(12), 0)
+        }
+        row.addView(et, LinearLayout.LayoutParams(0, dp(44), 1f).apply { marginEnd = dp(6) })
+        val chips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        fun draw() {
+            chips.removeAllViews()
+            customList().forEach { ip ->
+                val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = outline(); setPadding(dp(10), dp(4), dp(6), dp(4)) }
+                r.addView(text(ip, 15f, FG).apply { textDirection = View.TEXT_DIRECTION_LTR }, LinearLayout.LayoutParams(0, -2, 1f))
+                r.addView(btn(T("اتصال", "Connect", "连接")) { setDns(ip, null, T("دستی", "Manual", "手动")) }.apply { textSize = 12f; background = accent(10); setTextColor(ON_ACC) }, LinearLayout.LayoutParams(-2, dp(34)).apply { marginEnd = dp(6) })
+                val isSaved = ip in savedList()
+                r.addView(btn(if (isSaved) "✔ " + T("ذخیره شد", "Saved", "已保存") else "💾 " + T("ذخیره", "Save", "保存")) {
+                    if (ip !in savedList()) { saveSaved(savedList().apply { add(0, ip) }); UiKit.toastMake(this, T("ذخیره شد؛ توی تنظیمات هست", "Saved — find it in Settings", "已保存，可在设置中查看"), Toast.LENGTH_SHORT).show() }
+                    draw() }.apply { textSize = 12f; background = if (isSaved) outline() else raisedBg(10); setTextColor(if (isSaved) GOOD else FG) }, LinearLayout.LayoutParams(-2, dp(34)).apply { marginEnd = dp(6) })
+                r.addView(btn("✕") { saveCustom(customList().apply { remove(ip) }); draw() }.apply { textSize = 13f; setTextColor(BAD) }, LinearLayout.LayoutParams(dp(38), dp(34)))
+                chips.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+            }
+        }
+        row.addView(btn(T("افزودن", "Add", "添加")) {
+            val ip = et.text.toString().trim()
+            if (!Net.isIp(ip)) { UiKit.toastMake(this, T("آی‌پی درست نیست", "Invalid IP", "IP 无效"), Toast.LENGTH_SHORT).show(); return@btn }
+            val l = customList(); if (ip !in l) { l.add(0, ip); saveCustom(l) }; et.setText(""); draw()
+        }.apply { textSize = 13f; background = accent(12); setTextColor(ON_ACC) }, LinearLayout.LayoutParams(-2, dp(44)))
+        box.addView(row); box.addView(chips)
+        draw()
+        return box.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(12) } }
+    }
+
+    private fun start() {
+        val g = GAMES[game]
+        results.removeAllViews()
+        progDone = 0; progTotal = 0
+        cancel = false; running = true; val my = ++gen; live.clear(); setGo(true); say(T("گرفتن لیست DNS…", "Loading DNS list…", "正在获取 DNS 列表…"))
+        fun say2(t: String) = ui.post { if (gen == my) status.text = t }
+        Thread {
+            val list = LinkedHashMap<String, String>()
+            val nk = netKey() + ":" + game
+            val prefs = getSharedPreferences("s", MODE_PRIVATE)
+            val remembered = (prefs.getString("best_" + nk, "") ?: "").split(";").mapNotNull { e -> e.split("|").takeIf { it.size == 2 && Net.isIp(it[0]) }?.let { it[0] to it[1] } }
+            remembered.forEach { list[it.first] = it.second }
+            BUILTIN.filter { it.second !in GLOBAL }.forEach { list.putIfAbsent(it.first, it.second) }
+            Net.servers("ir").forEach { if (list.size < 140) list.putIfAbsent(it.first, it.second) }
+            BUILTIN.filter { it.second in GLOBAL }.forEach { list.putIfAbsent(it.first, it.second) }
+            if (cancel || gen != my) return@Thread
+            val done = AtomicInteger(0); progDone = 0; progTotal = list.size
+            val pool = Executors.newFixedThreadPool(16); curPool = pool
+            val all = live
+            list.forEach { (ip, label) ->
+                pool.execute {
+                    if (cancel || gen != my) return@execute
+                    say2(T("در حال تست: ", "Testing: ", "正在测试：") + "$ip · $label")
+                    val r = Net.test(ip, label, g)
+                    if (!cancel && gen == my) { all.add(r); progDone = done.get() + 1; say2("${done.incrementAndGet()} / ${list.size} · $ip · $label") }
+                }
+            }
+            pool.shutdown()
+            try { pool.awaitTermination(10, java.util.concurrent.TimeUnit.MINUTES) } catch (_: InterruptedException) {}
+            val wasCancelled = cancel
+            val good = synchronized(all) { all.toList() }.filter { it.stable }.sortedBy { it.score }
+            val reps = if (good.isNotEmpty()) good else synchronized(all) { all.toList() }.filter { it.okCount == it.doms.size && it.bestPing >= 0 }.sortedBy { it.score }.take(10)
+            if (gen != my) return@Thread
+            if (!wasCancelled && reps.isNotEmpty()) try { prefs.edit().putString("best_" + nk, reps.take(6).joinToString(";") { it.dns + "|" + it.label }).apply() } catch (_: Throwable) {}
+            val remSet = remembered.map { it.first }.toSet()
+            ui.post {
+                if (gen != my) return@post
+                running = false; setGo(false)
+                status.text = if (wasCancelled) T("لغو شد · ${reps.size} DNS خوب تا اینجا", "Cancelled · ${reps.size} good DNS so far", "已取消 · 目前 ${reps.size} 个优质 DNS") else if (reps.isEmpty()) T("از ${list.size} DNS هیچ‌کدوم پینگ خوب و ثابت نداشت؛ دوباره امتحان کن", "None of ${list.size} DNS had a good, stable ping. Try again.", "${list.size} 个 DNS 中没有延迟稳定的，请重试。") else T("${list.size} DNS تست شد، ${list.size - reps.size} تا حذف شد، ${reps.size} تا موند:", "${list.size} tested, ${list.size - reps.size} removed, ${reps.size} left:", "已测试 ${list.size} 个，移除 ${list.size - reps.size} 个，剩余 ${reps.size} 个：")
+                showResults(reps.map { if (it.dns in remSet) it.copy(label = it.label + " ★") else it })
+            }
+        }.start()
+    }
+
+    /** Wi-Fi vs mobile data (with operator), so the best DNS is remembered separately for each. */
+    private fun netKey(): String = try {
+        val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+        when {
+            caps == null -> "none"
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
+            caps.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) -> "mobile_" + ((getSystemService(TELEPHONY_SERVICE) as android.telephony.TelephonyManager).networkOperatorName ?: "")
+            else -> "other"
+        }
+    } catch (_: Throwable) { "other" }
+
+    private fun verdict(r: Report): Pair<String, Int> = when {
+        r.bestPing < 70 && r.pingJit <= 15 -> T("خیلی قوی", "Very strong", "非常强") to GOOD
+        r.bestPing < 110 && r.pingJit <= 30 -> T("قوی", "Strong", "强") to MID
+        else -> T("متوسط", "Medium", "一般") to R1
+    }
+
+    private fun rowCard(n: Int, r: Report): View {
+        val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card(); setPadding(dp(12), dp(10), dp(12), dp(10)) }
+        val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
+        top.addView(text("$n", 14f, ON_ACC, true).apply { gravity = Gravity.CENTER; background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, AC_D)).apply { shape = GradientDrawable.OVAL } }, LinearLayout.LayoutParams(dp(30), dp(30)).apply { marginEnd = dp(10) })
+        val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        mid.addView(text(r.dns, 17f, FG, true).apply { textDirection = View.TEXT_DIRECTION_LTR; gravity = Gravity.START })
+        mid.addView(text(r.label + "  ·  " + verdict(r).first, 11f, verdict(r).second))
+        top.addView(mid, LinearLayout.LayoutParams(0, -2, 1f))
+        top.addView(text("${r.bestPing}ms", 17f, pingColor(r.bestPing), true).apply { setPadding(dp(8), 0, dp(4), 0) })
+        c.addView(top)
+        c.addView(PingBar(this, r.bestPing, MAX_PING, pingColor(r.bestPing), Color.argb(40, 128, 128, 128)), LinearLayout.LayoutParams(-1, dp(7)).apply { topMargin = dp(8) })
+        c.addView(text("DNS ${r.dnsAvg.toInt()}ms · " + T("نوسان", "Jitter", "波动") + " ±${r.pingJit}ms · " + T("خطا", "Loss", "丢失") + " ${r.loss}%", 12f, GREY, true).apply { textDirection = View.TEXT_DIRECTION_LTR; setPadding(0, dp(4), 0, dp(6)) })
+        val br = LinearLayout(this)
+        br.addView(btn(T("اتصال", "Connect", "连接")) { connect(r) }.apply { textSize = 13f; background = accent(12); setTextColor(ON_ACC) }, LinearLayout.LayoutParams(0, dp(38), 1f).apply { marginEnd = dp(6) })
+        br.addView(btn(T("کپی", "Copy", "复制")) { copy(r.dns) }.apply { textSize = 13f }, LinearLayout.LayoutParams(0, dp(38), 1f))
+        c.addView(br)
+        return c.also { it.layoutParams = LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(8) } }
+    }
+
+    private var pendPing: String? = null
+
+    private fun connect(r: Report) {
+        gamePing = r.bestPing
+        dnsPing = r.dnsAvg.toLong()
+        pendPing = r.doms.filter { it.ping >= 0 && it.ip != null }.minByOrNull { it.ping }?.ip
+        setDns(r.dns, null, r.label)
+    }
+
+    private fun setDns(d1: String, d2: String?, label: String) {
+        if (ProxyVpnService.active != null) ProxyVpnService.stop(this)
+        val i = VpnService.prepare(this)
+        if (i != null) { pending = Triple(d1, d2, label); startActivityForResult(i, 9); return }
+        if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            requestPermissions(arrayOf("android.permission.POST_NOTIFICATIONS"), 11)
+        DnsVpnService.start(this, d1, d2, label, pendPing, GAMES[game].name)
+        try { getSharedPreferences("s", MODE_PRIVATE).edit().putString("lastdns", d1).putString("lastlabel", label).apply() } catch (_: Throwable) {}
+        connectingSince = System.currentTimeMillis(); buzz()
+        pendPing = null
+        UiKit.toastMake(this, T("DNS روی $d1 تنظیم شد", "DNS set to $d1", "DNS 已设为 $d1"), Toast.LENGTH_SHORT).show()
+        ui.postDelayed({ paint() }, 400)
+    }
+
+    @Deprecated("Deprecated in Java")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        val p = pending; pending = null
+        if (requestCode == 9 && resultCode == RESULT_OK && p != null) setDns(p.first, p.second, p.third)
+        if (resultCode != RESULT_OK) return
+        when (requestCode) {
+            44 -> pendingProfile?.let { pendingProfile = null; connectProfile(it) }
+            41, 42 -> data?.data?.let { u -> try {
+                val t = contentResolver.openInputStream(u)!!.use { it.readBytes().toString(Charsets.UTF_8) }
+                importText(t, fileName(u), requestCode == 41)
+            } catch (e: Exception) { UiKit.toastMake(this, T("خواندن فایل نشد", "Couldn't read file", "无法读取文件"), Toast.LENGTH_SHORT).show() } }
+            43 -> data?.data?.let { u -> try {
+                val bmp = contentResolver.openInputStream(u)!!.use { android.graphics.BitmapFactory.decodeStream(it) }
+                val q = Qr.decode(bmp)
+                if (q == null) UiKit.toastMake(this, T("کد QR پیدا نشد", "No QR code found", "未找到二维码"), Toast.LENGTH_SHORT).show() else importText(q)
+            } catch (e: Exception) { UiKit.toastMake(this, T("خواندن عکس نشد", "Couldn't read image", "无法读取图片"), Toast.LENGTH_SHORT).show() } }
+            45 -> data?.getStringExtra("qr")?.let { importText(it) }
+        }
+    }
+
+    override fun onResume() { super.onResume(); try { paint() } catch (_: Throwable) {}; Updater.resumeInstall(this, LANG == 0) }
+
+    private fun copy(s: String) {
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("dns", s))
+        UiKit.toastMake(this, T("$s کپی شد", "$s copied", "已复制 $s"), Toast.LENGTH_SHORT).show()
+    }
+}
