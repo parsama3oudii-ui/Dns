@@ -43,15 +43,15 @@ val OPENDNS = listOf(
 )
 val GLOBAL = setOf("Cloudflare", "Google", "Quad9", "OpenDNS", "AdGuard", "Control D", "CleanBrowsing", "Yandex", "Level3", "UltraDNS")
 
-data class Game(val fa: String, val en: String, val zh: String, val domains: List<String>) { val name get() = T(fa, en, zh) }
+data class Game(val fa: String, val en: String, val zh: String, val domains: List<String>, val pkgs: List<String> = emptyList()) { val name get() = T(fa, en, zh) }
 
 val GAMES = listOf(
-    Game("پابجی موبایل", "PUBG Mobile", "和平精英/PUBG M", listOf("pubgmobile.com", "www.pubgmobile.com", "pubgmobile.proximabeta.com")),
-    Game("کالاف دیوتی موبایل", "COD Mobile", "使命召唤手游", listOf("callofduty.com", "profile.callofduty.com", "s.activision.com")),
-    Game("کلش", "Clash of Clans", "部落冲突", listOf("supercell.com", "clashofclans.com", "gamea.clashofclans.com")),
-    Game("ماینکرافت", "Minecraft", "我的世界", listOf("minecraft.net", "mojang.com", "xboxlive.com")),
-    Game("روبلاکس", "Roblox", "罗布乐思", listOf("roblox.com", "setup.rbxcdn.com", "apis.roblox.com")),
-    Game("ای‌فوتبال", "eFootball", "eFootball", listOf("www.konami.com", "konami.com")),
+    Game("پابجی موبایل", "PUBG Mobile", "和平精英/PUBG M", listOf("pubgmobile.com", "www.pubgmobile.com", "pubgmobile.proximabeta.com"), listOf("com.tencent.ig", "com.pubg.krmobile", "com.vng.pubgmobile", "com.rekoo.pubgm", "com.pubg.imobile", "com.tencent.iglite")),
+    Game("کالاف دیوتی موبایل", "COD Mobile", "使命召唤手游", listOf("callofduty.com", "profile.callofduty.com", "s.activision.com"), listOf("com.activision.callofduty.shooter", "com.garena.game.codm", "com.tencent.tmgp.kr.codm", "com.vng.codmvn")),
+    Game("کلش", "Clash of Clans", "部落冲突", listOf("supercell.com", "clashofclans.com", "gamea.clashofclans.com"), listOf("com.supercell.clashofclans")),
+    Game("ماینکرافت", "Minecraft", "我的世界", listOf("minecraft.net", "mojang.com", "xboxlive.com"), listOf("com.mojang.minecraftpe")),
+    Game("روبلاکس", "Roblox", "罗布乐思", listOf("roblox.com", "setup.rbxcdn.com", "apis.roblox.com"), listOf("com.roblox.client")),
+    Game("ای‌فوتبال", "eFootball", "eFootball", listOf("www.konami.com", "konami.com"), listOf("jp.konami.pesam")),
 )
 
 val BUILTIN = listOf(
@@ -62,14 +62,6 @@ val BUILTIN = listOf(
     "185.55.226.26" to "Begzar", "185.55.225.25" to "Begzar",
     "5.202.100.100" to "Pishgaman", "5.202.100.101" to "Pishgaman",
     "85.15.1.14" to "Shatel", "85.15.1.15" to "Shatel",
-    "178.22.122.101" to "Shecan Pro", "185.51.200.1" to "Shecan Pro",
-    "10.10.34.35" to "IR Gaming", "10.10.34.36" to "IR Gaming",
-    "185.231.182.126" to "IR Gaming", "37.152.182.112" to "IR Gaming",
-    "217.218.155.155" to "TCI", "217.218.127.127" to "TCI",
-    "2.188.21.130" to "TCI", "2.188.21.131" to "TCI",
-    "194.104.158.48" to "Server.ir", "194.104.158.78" to "Server.ir",
-    "172.29.0.100" to "Hostiran", "172.29.2.100" to "Hostiran",
-    "87.107.110.109" to "IR", "87.107.110.110" to "IR",
     "1.1.1.1" to "Cloudflare", "1.0.0.1" to "Cloudflare",
     "8.8.8.8" to "Google", "8.8.4.4" to "Google",
     "9.9.9.9" to "Quad9", "149.112.112.112" to "Quad9",
@@ -235,7 +227,7 @@ class MainActivity : Activity() {
     }
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
-        const val WHATS_NEW = "• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
+        const val WHATS_NEW = "• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
     private var fontR: Typeface? = null
@@ -352,6 +344,14 @@ class MainActivity : Activity() {
                 val dr = android.graphics.drawable.BitmapDrawable(resources, bmp).apply { setBounds(0, 0, dp(32), dp(32)) }
                 b.setCompoundDrawablesRelative(dr, null, null, null)
             } catch (_: Exception) {}
+            var tx = -1f
+            b.setOnTouchListener { _, e -> if (e.action == android.view.MotionEvent.ACTION_DOWN) tx = e.x; false }
+            b.setOnClickListener {
+                buzz(); game = i; paint()
+                val rtl = b.layoutDirection == View.LAYOUT_DIRECTION_RTL
+                val onIcon = tx >= 0 && (if (rtl) tx > b.width - dp(48) else tx < dp(48))
+                if (onIcon) launchGame(g)
+            }
             gameBtns.add(b); gl.addView(b, LinearLayout.LayoutParams(-2, dp(46)).apply { marginEnd = dp(6) })
         }
         root.addView(gs, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4); bottomMargin = dp(10) })
@@ -1343,11 +1343,11 @@ class MainActivity : Activity() {
             val remembered = (prefs.getString("best_" + nk, "") ?: "").split(";").mapNotNull { e -> e.split("|").takeIf { it.size == 2 && Net.isIp(it[0]) }?.let { it[0] to it[1] } }
             remembered.forEach { list[it.first] = it.second }
             BUILTIN.filter { it.second !in GLOBAL }.forEach { list.putIfAbsent(it.first, it.second) }
-            Net.servers("ir").forEach { if (list.size < 140) list.putIfAbsent(it.first, it.second) }
+            Net.servers("ir").forEach { if (list.size < 60) list.putIfAbsent(it.first, it.second) }
             BUILTIN.filter { it.second in GLOBAL }.forEach { list.putIfAbsent(it.first, it.second) }
             if (cancel || gen != my) return@Thread
             val done = AtomicInteger(0); progDone = 0; progTotal = list.size
-            val pool = Executors.newFixedThreadPool(16); curPool = pool
+            val pool = Executors.newFixedThreadPool(10); curPool = pool
             val all = live
             list.forEach { (ip, label) ->
                 pool.execute {
@@ -1375,6 +1375,14 @@ class MainActivity : Activity() {
     }
 
     /** Wi-Fi vs mobile data (with operator), so the best DNS is remembered separately for each. */
+    private fun launchGame(g: Game) {
+        try {
+            val it = g.pkgs.firstNotNullOfOrNull { p -> try { packageManager.getLaunchIntentForPackage(p) } catch (_: Throwable) { null } }
+            if (it != null) { it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(it) }
+            else android.widget.Toast.makeText(this, T("این بازی روی گوشی نصب نیست", "This game isn't installed", "未安装此游戏"), android.widget.Toast.LENGTH_SHORT).show()
+        } catch (_: Throwable) {}
+    }
+
     private fun netKey(): String = try {
         val cm = getSystemService(CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
         val caps = cm.getNetworkCapabilities(cm.activeNetwork)
