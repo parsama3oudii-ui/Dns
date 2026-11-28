@@ -82,8 +82,10 @@ class DnsVpnService : VpnService() {
             .setLargeIcon(largeIcon).setColor(Theme.accent(this))
             .setWhen(since).setShowWhen(true).setUsesChronometer(true)
             .addAction(Notification.Action.Builder(null, "⏹  " + T("قطع اتصال", "Disconnect", "断开"), stopPi).build())
-            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi).build()
+            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi).also { if (Build.VERSION.SDK_INT >= 26) it.setTimeoutAfter(15_000) }.build()
+        if (active == null || tun == null) return
         try { nm.notify(7, n) } catch (_: Exception) {}
+        if (active == null) try { nm.cancel(7) } catch (_: Exception) {}
     }
 
     private fun startPinger() {
@@ -122,6 +124,7 @@ class DnsVpnService : VpnService() {
         intent.getStringExtra("pip")?.let { pingIp = it } ?: run { if (active != d1) pingIp = null }
         game = intent.getStringExtra("game") ?: game
         active = d1
+        try { GameMode.on(this) } catch (_: Throwable) {}
         startPinger()
         return START_STICKY
     }
@@ -181,6 +184,7 @@ class DnsVpnService : VpnService() {
 
     private fun shutdown() {
         active = null
+        try { GameMode.off(this) } catch (_: Throwable) {}
         try { tun?.close() } catch (_: Exception) {}
         tun = null; worker?.interrupt(); worker = null
         pinger?.let { it.interrupt(); try { if (it !== Thread.currentThread()) it.join(500) } catch (_: Throwable) {} }; pinger = null; livePing = -1L

@@ -22,12 +22,13 @@ import java.net.URL
 /** Live ping line for the last 60 seconds. */
 class Sparkline(ctx: Context) : View(ctx) {
     var line = Color.parseColor("#22D3EE"); var bad = Color.RED; var grid = Color.argb(40, 128, 128, 128); var label = Color.GRAY
+    var src: () -> List<Pair<Long, Long>> = { DnsVpnService.historySnapshot() }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG)
     override fun onDraw(c: Canvas) {
         try {
             val w = width.toFloat(); val h = height.toFloat(); if (w <= 0 || h <= 0) return
             val now = System.currentTimeMillis()
-            val pts = DnsVpnService.historySnapshot().filter { now - it.first <= 60_000 }
+            val pts = src().filter { now - it.first <= 60_000 }
             p.style = Paint.Style.STROKE; p.strokeWidth = 1f; p.color = grid; p.shader = null
             for (k in 1..3) c.drawLine(0f, h * k / 4, w, h * k / 4, p)
             val good = pts.filter { it.second >= 0 }

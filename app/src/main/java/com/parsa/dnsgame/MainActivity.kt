@@ -52,6 +52,7 @@ val GAMES = listOf(
     Game("ماینکرافت", "Minecraft", "我的世界", listOf("minecraft.net", "mojang.com", "xboxlive.com"), listOf("com.mojang.minecraftpe")),
     Game("روبلاکس", "Roblox", "罗布乐思", listOf("roblox.com", "setup.rbxcdn.com", "apis.roblox.com"), listOf("com.roblox.client")),
     Game("ای‌فوتبال", "eFootball", "eFootball", listOf("www.konami.com", "konami.com"), listOf("jp.konami.pesam")),
+    Game("فری فایر", "Free Fire", "我要活下去", listOf("ff.garena.com", "www.freefiremobile.com", "version.ggwhitehawk.com"), listOf("com.dts.freefireth", "com.dts.freefiremax")),
 )
 
 val BUILTIN = listOf(
@@ -252,7 +253,7 @@ class MainActivity : Activity() {
     }
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
-        const val WHATS_NEW = "• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
+        const val WHATS_NEW = "• بازی جدید: فری فایر (با کاور اصلی)\n• زیر دکمهٔ اتصال وایرگارد و کانفیگ، نمودار زندهٔ پینگ اتصال (هر ۵ ثانیه)\n• کارت شبکه: قدرت سیگنال وای‌فای/آنتن، پینگ مودم و پینگ اینترنت، و اینکه لگ از کجاست\n• اسکن آی‌پی تمیز کلادفلر در تب کانفیگ، با ساخت کانفیگ با همون آی‌پی\n• حالت بازی در تنظیمات: موقع بازی «مزاحم نشوید» روشن می‌شه\n• نوتیفیکیشن فقط وقتی وصلی نشون داده می‌شه\n• کادر «درباره برنامه» در تنظیمات\n• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
     private var fontR: Typeface? = null
@@ -360,7 +361,7 @@ class MainActivity : Activity() {
         infoBox.addView(offBtn, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(8) })
         root.addView(infoBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
 
-        netTv = text("", 12.5f, FG).apply { gravity = Gravity.CENTER; background = outline(); setPadding(dp(12), dp(8), dp(12), dp(8)) }
+        netTv = text("", 12.5f, FG).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.25f); background = outline(); setPadding(dp(12), dp(8), dp(12), dp(8)) }
         root.addView(netTv, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         paintNet(); watchNet()
         root.addView(text(T("بازی:", "Game:", "游戏："), 13f, GREY).apply { setPadding(0, dp(14), 0, 0) })
@@ -603,11 +604,16 @@ class MainActivity : Activity() {
         } catch (_: Throwable) {} }
     }
 
+    private var wgChart: Sparkline? = null; private var cfgChart: Sparkline? = null
+    private fun proxyChart() = Sparkline(this).apply { line = R1; bad = BAD; label = GREY; visibility = View.GONE; src = { ProxyVpnService.historySnapshot() }
+        background = GradientDrawable().apply { setColor(CARD); cornerRadius = dp(12).toFloat(); setStroke(dp(1), ST1) }; setPadding(dp(6), dp(6), dp(6), dp(6)) }
+
     private fun vpnCards(): List<View> {
         val w = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), 0, dp(4), dp(12)) }
         w.addView(hero(true), LinearLayout.LayoutParams(-1, -2))
         wgBtn = bigToggle(true); w.addView(wgBtn, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
         wgSpd = text("", 13f, FG, true).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(0, dp(6), 0, 0) }; w.addView(wgSpd)
+        wgChart = proxyChart(); w.addView(wgChart, LinearLayout.LayoutParams(-1, dp(72)).apply { topMargin = dp(6) })
         w.addView(secTitle("download", T("افزودن", "Add", "添加")))
         w.addView(chipV(ico("file", T("وارد کردن فایل وایرگارد (.conf)", "Import WireGuard file (.conf)", "导入 WireGuard 文件 (.conf)"), R1, 13f)) { pickFile(41) }, LinearLayout.LayoutParams(-1, dp(46)))
         val wrow = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
@@ -623,6 +629,7 @@ class MainActivity : Activity() {
         c.addView(hero(false), LinearLayout.LayoutParams(-1, -2))
         cfgBtn = bigToggle(false); c.addView(cfgBtn, LinearLayout.LayoutParams(-1, dp(52)).apply { topMargin = dp(10) })
         cfgSpd = text("", 13f, FG, true).apply { gravity = Gravity.CENTER; visibility = View.GONE; setPadding(0, dp(6), 0, 0) }; c.addView(cfgSpd)
+        cfgChart = proxyChart(); c.addView(cfgChart, LinearLayout.LayoutParams(-1, dp(72)).apply { topMargin = dp(6) })
         c.addView(secTitle("download", T("افزودن کانفیگ", "Add config", "添加配置")))
         val crow = LinearLayout(this)
         listOf(ico("clip", T("کلیپ‌بورد", "Clipboard", "剪贴板"), R1, 12.5f) to { importText((getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).primaryClip?.getItemAt(0)?.coerceToText(this)?.toString() ?: "") },
@@ -632,6 +639,7 @@ class MainActivity : Activity() {
         }
         c.addView(crow)
         c.addView(text("vless · vmess · trojan · ss · JSON", 11f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
+        c.addView(chipV(ico("bolt", T("اسکن آی‌پی تمیز کلادفلر", "Cloudflare clean IP scan", "Cloudflare 优选 IP"), R1, 13f)) { cleanScan() }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
         c.addView(secTitle("apps", T("سرورها", "Servers", "服务器")))
         val cr = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         cfgHead = drawer(false); cr.addView(cfgHead, LinearLayout.LayoutParams(0, -2, 1f))
@@ -909,6 +917,12 @@ class MainActivity : Activity() {
             ccard.addView(grid)
             box.addView(ccard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         } catch (_: Throwable) {}
+        group("power", T("حالت بازی (مزاحم نشو وقتی بازی می‌کنی)", "Game mode (Do Not Disturb while playing)", "游戏模式（勿扰）"), listOf(T("روشن", "On", "开"), T("خاموش", "Off", "关")), if (GameMode.enabled(this)) 0 else 1) {
+            p.edit().putBoolean("gmode", it == 0).apply()
+            if (it == 0 && !GameMode.granted(this)) try { UiKit.toastMake(this, T("اجازهٔ «مزاحم نشوید» رو به برنامه بده", "Allow Do Not Disturb access for the app", "请允许勿扰权限"), Toast.LENGTH_LONG).show()
+                startActivity(Intent(android.provider.Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) } catch (_: Throwable) {}
+            if (it == 1) GameMode.off(this)
+        }
         group("swap", T("تعویض خودکار سرور (وقتی کانفیگ از کار بیفته)", "Auto failover (switch when a config dies)", "自动切换（配置失效时）"), listOf(T("روشن", "On", "开"), T("خاموش", "Off", "关")), if (p.getBoolean("failover", true)) 0 else 1) { p.edit().putBoolean("failover", it == 0).apply() }
         // ---- saved DNS ----
         val scard = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(12), dp(10), dp(12), dp(12)) }
@@ -941,6 +955,19 @@ class MainActivity : Activity() {
             background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(AC_L, AC_D)).apply { cornerRadius = dp(14).toFloat(); setStroke(dp(1), AC_S) }; setTextColor(ON_ACC); textSize = 14f; elevation = dp(8).toFloat() },
             LinearLayout.LayoutParams(-1, dp(46)).apply { bottomMargin = dp(4) })
         box.addView(ucard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
+        // ---- about ----
+        val acard = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = outline(); setPadding(dp(12), dp(10), dp(12), dp(12)) }
+        acard.addView(text(ico("info", T("درباره برنامه", "About", "关于"), R1, 14f), 14f, R1).apply { setPadding(0, 0, 0, dp(6)) })
+        val vc = try { if (android.os.Build.VERSION.SDK_INT >= 28) packageManager.getPackageInfo(packageName, 0).longVersionCode.toString() else @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode.toString() } catch (_: Throwable) { "" }
+        val aboutTxt = T(
+            "برنامهٔ DNS برای پیدا کردن کم‌پینگ‌ترین DNS برای بازی‌ها، اتصال وایرگارد و کانفیگ، و تست سرعت اینترنت ساخته شده.\n\n" +
+                "نسخه: $cur ($vc)\nبازی‌ها: ${GAMES.size}\nپوسته‌ها: ${Theme.COUNT} رنگ\nزبان‌ها: فارسی، English، 中文\nاندروید ۶ به بالا\n\nهمهٔ تست‌ها روی خود گوشی انجام می‌شه و برنامه هیچ اطلاعات شخصی‌ای جمع نمی‌کنه.\n\nسازنده: پارسا مسعودی",
+            "DNS finds the lowest-ping DNS for your games, connects WireGuard and configs, and tests your internet speed.\n\n" +
+                "Version: $cur ($vc)\nGames: ${GAMES.size}\nThemes: ${Theme.COUNT} colors\nLanguages: فارسی, English, 中文\nAndroid 6.0+\n\nAll tests run on your phone, and the app collects no personal data.\n\nDeveloper: Parsa Masoudi",
+            "DNS 为游戏寻找延迟最低的 DNS，支持 WireGuard 和配置连接，并可测试网速。\n\n" +
+                "版本：$cur ($vc)\n游戏：${GAMES.size}\n主题：${Theme.COUNT} 种颜色\n语言：فارسی、English、中文\nAndroid 6.0 及以上\n\n所有测试都在手机上完成，应用不收集任何个人信息。\n\n开发者：帕尔萨·马苏迪 (Parsa Masoudi)")
+        acard.addView(text(aboutTxt, 12.5f, FG).apply { setLineSpacing(0f, 1.3f) })
+        box.addView(acard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         box.addView(View(this), LinearLayout.LayoutParams(-1, dp(4)))
         val h = UiKit.themedDialog(this, T("تنظیمات", "Settings", "设置"), null, "gear", T("بستن", "Close", "关闭"), null, content = box,
             onDismiss = { if (changed && !running) recreate() })
@@ -1271,6 +1298,9 @@ class MainActivity : Activity() {
             val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
             v.visibility = if (on) View.VISIBLE else View.GONE
             if (on) v.text = speedLine() + "\n" + totalLine() }
+        listOf(wgChart to true, cfgChart to false).forEach { (v, wg) -> v ?: return@forEach
+            val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
+            v.visibility = if (on) View.VISIBLE else View.GONE; if (on) v.invalidate() }
         if (DnsVpnService.active != null) paintInfo()
         try { val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
             if (DnsVpnService.active == null) nm.cancel(7); if (ProxyVpnService.active == null) nm.cancel(8) } catch (_: Throwable) {}
@@ -1429,10 +1459,47 @@ class MainActivity : Activity() {
     }
 
     /** Wi-Fi vs mobile data (with operator), so the best DNS is remembered separately for each. */
+    @Volatile private var scanStop = false
+    private fun cleanScan() {
+        scanStop = false
+        val h = UiKit.themedDialog(this, T("اسکن آی‌پی تمیز", "Clean IP scan", "优选 IP"), T("در حال تست آی‌پی‌های کلادفلر…", "Testing Cloudflare IPs…", "正在测试…"), "bolt",
+            null, null, T("توقف", "Stop", "停止"), { scanStop = true }, cancelable = false, progress = true)
+        Thread {
+            val res = CleanIp.scan(cancel = { scanStop }) { d, f -> ui.post { h?.setMessage(T("تست‌شده: $d · تمیز: $f", "Tested: $d · clean: $f", "已测：$d · 可用：$f")); h?.setProgress((d / 400f).coerceIn(0f, 1f)) } }
+            ui.post { h?.dismiss(); showCleanResults(res) }
+        }.start()
+    }
+    private fun showCleanResults(res: List<CleanIp.Hit>) {
+        if (res.isEmpty()) { UiKit.themedDialog(this, T("اسکن آی‌پی تمیز", "Clean IP scan", "优选 IP"), T("آی‌پی تمیزی پیدا نشد. یه بار دیگه اسکن کن یا شبکه رو عوض کن.", "No clean IP found. Scan again or switch network.", "未找到可用 IP"), "bolt", T("باشه", "OK", "好"), null); return }
+        val sel = selected(false)
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        var hd: UiKit.Handle? = null
+        res.take(15).forEach { hit ->
+            val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = GradientDrawable().apply { setColor(CH); cornerRadius = dp(12).toFloat(); setStroke(dp(1), ST1) }; setPadding(dp(10), dp(4), dp(6), dp(4)) }
+            val col = if (hit.ms < 150) GOOD else if (hit.ms < 300) MID else BAD
+            r.addView(text(hit.ip + (if (hit.colo.isNotEmpty()) "  " + hit.colo else ""), 14f, FG).apply { textDirection = View.TEXT_DIRECTION_LTR }, LinearLayout.LayoutParams(0, -2, 1f))
+            r.addView(text("${hit.ms} ms", 12.5f, col), LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
+            r.addView(text(T("کپی", "Copy", "复制"), 12f, FG).apply { gravity = Gravity.CENTER; background = outline()
+                setOnClickListener { (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(android.content.ClipData.newPlainText("ip", hit.ip)); UiKit.toastMake(this@MainActivity, T("کپی شد", "Copied", "已复制"), Toast.LENGTH_SHORT).show() } },
+                LinearLayout.LayoutParams(dp(48), dp(32)).apply { marginEnd = dp(4) })
+            if (sel != null) r.addView(text(T("روی کانفیگ", "Use", "使用"), 12f, ON_ACC).apply { gravity = Gravity.CENTER; background = accent(10)
+                setOnClickListener {
+                    val nc = CleanIp.withIp(sel.config, hit.ip)
+                    if (nc == null) UiKit.toastMake(this@MainActivity, T("این نوع کانفیگ پشتیبانی نمی‌شه", "This config type isn't supported", "不支持此类型"), Toast.LENGTH_SHORT).show()
+                    else { Profiles.add(this@MainActivity, listOf(Profile(sel.name + " · " + hit.ip, sel.kind, nc))); drawProfiles(); hd?.dismiss()
+                        UiKit.toastMake(this@MainActivity, T("کانفیگ جدید با این آی‌پی ساخته شد", "New config created with this IP", "已创建新配置"), Toast.LENGTH_SHORT).show() }
+                } }, LinearLayout.LayoutParams(dp(78), dp(32)))
+            box.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6) })
+        }
+        hd = UiKit.themedDialog(this, T("آی‌پی‌های تمیز", "Clean IPs", "可用 IP"),
+            if (sel != null) T("«روی کانفیگ» یه نسخه از «${sel.name.take(24)}» با این آی‌پی می‌سازه.", "\"Use\" makes a copy of \"${sel.name.take(24)}\" with this IP.", "“使用”会用此 IP 复制所选配置。") else T("برای ساخت کانفیگ با آی‌پی، اول یه کانفیگ انتخاب کن.", "Select a config first to apply an IP.", "请先选择配置。"),
+            "bolt", T("بستن", "Close", "关闭"), null, content = box)
+    }
+
     private fun launchGame(g: Game) {
         try {
             val it = g.pkgs.firstNotNullOfOrNull { p -> try { packageManager.getLaunchIntentForPackage(p) } catch (_: Throwable) { null } }
-            if (it != null) { it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(it) }
+            if (it != null) { GameMode.on(this); it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(it) }
             else android.widget.Toast.makeText(this, T("این بازی روی گوشی نصب نیست", "This game isn't installed", "未安装此游戏"), android.widget.Toast.LENGTH_SHORT).show()
         } catch (_: Throwable) {}
     }
@@ -1467,7 +1534,42 @@ class MainActivity : Activity() {
     }
     private var netTv: TextView? = null
     private var netCb: android.net.ConnectivityManager.NetworkCallback? = null
-    private fun paintNet() { try { netTv?.text = netLabel() } catch (_: Throwable) {} }
+    @Volatile private var netExtra: CharSequence = ""
+    private fun paintNet() { try { netTv?.text = if (netExtra.isEmpty()) netLabel() else android.text.SpannableStringBuilder(netLabel()).append("\n").append(netExtra) } catch (_: Throwable) {} }
+    private var netThread: Thread? = null
+    /** Every 5 s while the app is open: signal strength, router ping and internet ping. */
+    private fun startNetInfo() {
+        if (netThread?.isAlive == true) return
+        netThread = Thread {
+            try {
+                while (!isFinishing && !isDestroyed) {
+                    if (!hasWindowFocus() && netExtra.isNotEmpty()) { Thread.sleep(2000); continue }
+                    val caps = underlying()
+                    val wifi = caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true
+                    val cell = caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_CELLULAR) == true
+                    val sig: String = if (wifi) NetTools.wifiSignal(this)?.let { (d, band) ->
+                            val q = if (d >= -60) T("عالی", "excellent", "极好") else if (d >= -70) T("خوب", "good", "良好") else if (d >= -80) T("متوسط", "fair", "一般") else T("ضعیف", "weak", "弱")
+                            T("سیگنال: ", "Signal: ", "信号：") + "$d dBm · $q" + (if (band.isNotEmpty()) " · $band" else "") } ?: ""
+                        else if (cell) NetTools.cellSignal(this)?.let { (d, lv) ->
+                            T("سیگنال: ", "Signal: ", "信号：") + (d?.let { "$it dBm · " } ?: "") + "▮".repeat(lv.coerceIn(0, 4)) + "▯".repeat(4 - lv.coerceIn(0, 4)) } ?: ""
+                        else ""
+                    val gw = if (wifi) NetTools.gateway(this) else null
+                    val rp = gw?.let { NetTools.routerPing(it) }
+                    val ip = if (caps != null) NetTools.internetPing() else -1L
+                    fun f(v: Long?) = if (v == null) "" else if (v < 0) "✖" else "$v ms"
+                    val pingLine = (if (gw != null) T("مودم: ", "Router: ", "路由器：") + f(rp) + "   ·   " else "") + T("اینترنت: ", "Internet: ", "互联网：") + f(ip)
+                    val hint = if (rp != null && rp >= 0 && ip >= 0) {
+                        if (rp > 40) T("لگ از وای‌فای خونه‌ست (به مودم نزدیک‌تر شو)", "Lag is your Wi-Fi (move closer to the router)", "延迟来自 Wi-Fi")
+                        else if (ip > 150) T("مودم خوبه، لگ از اینترنت/اپراتوره", "Router is fine, lag is the internet", "延迟来自互联网") else ""
+                    } else ""
+                    val sb = StringBuilder(); if (sig.isNotEmpty()) sb.append(sig).append("\n"); sb.append(pingLine); if (hint.isNotEmpty()) sb.append("\n").append(hint)
+                    netExtra = sb.toString()
+                    ui.post { paintNet() }
+                    Thread.sleep(5000)
+                }
+            } catch (_: InterruptedException) {} catch (_: Throwable) {}
+        }.also { it.isDaemon = true; it.start() }
+    }
     private fun watchNet() {
         try {
             if (netCb != null) return
@@ -1550,7 +1652,7 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); try { paint() } catch (_: Throwable) {}; Updater.resumeInstall(this, LANG == 0) }
+    override fun onResume() { super.onResume(); try { if (DnsVpnService.active == null) GameMode.off(this) } catch (_: Throwable) {}; try { paint() } catch (_: Throwable) {}; startNetInfo(); Updater.resumeInstall(this, LANG == 0) }
 
     private fun copy(s: String) {
         (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("dns", s))

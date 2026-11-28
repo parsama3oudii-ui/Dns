@@ -306,6 +306,9 @@ class ProxyVpnService : VpnService() {
         @Volatile var error: String? = null
         @Volatile var ready = false
         @Volatile var lastDelay = -1L
+        private val history = ArrayList<Pair<Long, Long>>()
+        fun addHistory(v: Long) { synchronized(history) { history.add(System.currentTimeMillis() to v); val cut = System.currentTimeMillis() - 65_000; while (history.isNotEmpty() && history[0].first < cut) history.removeAt(0) } }
+        fun historySnapshot(): List<Pair<Long, Long>> = synchronized(history) { history.toList() }
         @Volatile var current: Profile? = null
         @Volatile var switched: String? = null
         @Volatile private var core: libv2ray.CoreController? = null
@@ -339,7 +342,7 @@ class ProxyVpnService : VpnService() {
     }
 
     private fun launch(name: String, k: String) {
-        error = null; active = name; kind = k; since = System.currentTimeMillis(); ready = false; lastDelay = -1L
+        error = null; active = name; kind = k; since = System.currentTimeMillis(); ready = false; lastDelay = -1L; synchronized(history) { history.clear() }
         Thread {
             try {
                 shutdown(keepState = true)
@@ -380,16 +383,20 @@ class ProxyVpnService : VpnService() {
         monitor = Thread {
             var fails = 0
             try {
+                var n = 0
                 while (!Thread.currentThread().isInterrupted) {
-                    Thread.sleep(30_000)
+                    Thread.sleep(if (n == 0) 1500 else 5_000)
                     if (active == null) break
                     if (!ready) continue
-                    val d = tunnelDelay(); lastDelay = d
-                    try { DnsWidget.update(this); Usage.sample(this) } catch (_: Throwable) {}
+                    n++
+                    val d = tunnelDelay(); lastDelay = d; addHistory(d)
+                    // refresh the notification so it times out by itself if the app dies
+                    if (n % 2 == 0) { val a = active; if (a != null) notifyOn(a, kind) }
+                    if (n % 6 == 0) try { DnsWidget.update(this); Usage.sample(this) } catch (_: Throwable) {}
                     if (d > 0) { fails = 0; continue }
                     fails++
                     val on = getSharedPreferences("s", MODE_PRIVATE).getBoolean("failover", true)
-                    if (fails < 2 || !on) continue
+                    if (fails < 6 || !on) continue
                     fails = 0
                     val cur = current ?: continue
                     val wg = cur.kind == "WireGuard"
@@ -439,7 +446,8 @@ class ProxyVpnService : VpnService() {
             .setLargeIcon(lg).setColor(Theme.accent(this))
             .setWhen(since).setShowWhen(true).setUsesChronometer(true)
             .addAction(Notification.Action.Builder(null, if (fa) "⏹  قطع اتصال" else "⏹  Disconnect", stopPi).build())
-            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi).build()) } catch (_: Exception) {}
+            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi).also { if (Build.VERSION.SDK_INT >= 26) it.setTimeoutAfter(25_000) }.build()) } catch (_: Exception) {}
+        if (active == null) try { nm.cancel(8) } catch (_: Exception) {}
     }
 
     @Synchronized private fun shutdown(keepState: Boolean = false) {
