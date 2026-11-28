@@ -254,9 +254,9 @@ class MainActivity : Activity() {
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
         val WHATS_NEW: String get() = T(
-            "• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• DNSهای بیشتری تست می‌شن (تا ۱۵۰ تا از لیست آنلاین ایران)، با تست هم‌زمان بیشتر تا جستجو سریع بمونه\n",
-            "• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• More DNS servers are tested (up to 150 from the online Iran list), with more parallel tests so searching stays fast",
-            "• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• 测试更多 DNS 服务器（在线伊朗列表最多 150 个），并增加并行测试以保持搜索速度") + if (LANG == 0) WHATS_NEW_OLD else ""
+            "• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
+            "• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
+            "• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
         const val WHATS_NEW_OLD = "• بازی جدید: فری فایر (با کاور اصلی)\n• زیر دکمهٔ اتصال وایرگارد و کانفیگ، نمودار زندهٔ پینگ اتصال (هر ۵ ثانیه)\n• کارت شبکه: قدرت سیگنال وای‌فای/آنتن، پینگ مودم و پینگ اینترنت، و اینکه لگ از کجاست\n• اسکن آی‌پی تمیز کلادفلر در تب کانفیگ، با ساخت کانفیگ با همون آی‌پی\n• حالت بازی در تنظیمات: موقع بازی «مزاحم نشوید» روشن می‌شه\n• نوتیفیکیشن فقط وقتی وصلی نشون داده می‌شه\n• کادر «درباره برنامه» در تنظیمات\n• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
@@ -377,9 +377,8 @@ class MainActivity : Activity() {
         infoBox.addView(offBtn, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(12) })
         root.addView(infoBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
 
-        netTv = text("", 12.5f, FG).apply { gravity = Gravity.CENTER; setLineSpacing(0f, 1.3f); background = outline(20); setPadding(dp(14), dp(10), dp(14), dp(10)) }
-        root.addView(netTv, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        paintNet(); watchNet()
+        // 12.1: "current network" box removed from the DNS tab (user asked)
+        watchNet()
         root.addView(sectionHead("apps", T("بازی", "Game", "游戏")))
         val gs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
         val gl = LinearLayout(this).apply { isBaselineAligned = false; setPadding(dp(2), dp(4), dp(2), dp(10)); clipToPadding = false; clipChildren = false }
@@ -1606,12 +1605,12 @@ class MainActivity : Activity() {
             val remembered = (prefs.getString("best_" + nk, "") ?: "").split(";").mapNotNull { e -> e.split("|").takeIf { it.size == 2 && Net.isIp(it[0]) }?.let { it[0] to it[1] } }
             remembered.forEach { list[it.first] = it.second }
             BUILTIN.filter { it.second !in GLOBAL }.forEach { list.putIfAbsent(it.first, it.second) }
-            Net.servers("ir").forEach { if (list.size < 150) list.putIfAbsent(it.first, it.second) }
+            Net.servers("ir").forEach { if (list.size < 60) list.putIfAbsent(it.first, it.second) }
             BUILTIN.filter { it.second in GLOBAL }.forEach { list.putIfAbsent(it.first, it.second) }
             if (cancel || gen != my) return@Thread
             val done = AtomicInteger(0); progDone = 0; progTotal = list.size
             Net.pingCache.clear()
-            val pool = Executors.newFixedThreadPool(24); curPool = pool
+            val pool = Executors.newFixedThreadPool(14); curPool = pool
             val all = live
             list.forEach { (ip, label) ->
                 pool.execute {
@@ -1719,6 +1718,7 @@ class MainActivity : Activity() {
     private var netThread: Thread? = null
     /** Every 5 s while the app is open: signal strength, router ping and internet ping. */
     private fun startNetInfo() {
+        if (netTv == null) return
         if (netThread?.isAlive == true) return
         netThread = Thread {
             try {

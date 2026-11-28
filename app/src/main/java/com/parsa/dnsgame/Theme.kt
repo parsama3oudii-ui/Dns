@@ -108,7 +108,16 @@ object Theme {
         }
     }
 
+    /** Dark mode a bit deeper (12.1): surfaces pulled ~30% toward black; accents and text unchanged. */
     fun get(i0: Int, dark: Boolean): Pal {
+        val p = raw(i0, dark)
+        if (!dark) return p
+        fun d(c: String) = mix(c, "#000000", 0.30f)
+        return p.copy(bg = d(p.bg), card = d(p.card), ch = d(p.ch), st1 = d(p.st1), st2 = d(p.st2),
+            g1 = d(p.g1), g2 = d(p.g2), g3 = d(p.g3), cg1 = d(p.cg1), cg2 = d(p.cg2), raise = d(p.raise))
+    }
+
+    private fun raw(i0: Int, dark: Boolean): Pal {
         val i = i0.coerceIn(0, ACC.size - 1)
         val a = ACC[i]
         if (i in 20..27 && i != 21) return Pal(a[0], a[1], a[2], a[3], "#000000", "#FFFFFF", "#A3A3A3", "#0A0A0A", "#141414", "#2E2E2E", "#1A1A1A",
@@ -121,7 +130,7 @@ object Theme {
             else Pal(a[4], a[5], a[6], a[7], "#F8F4FD", "#160A22", "#66587A", "#FFFFFF", "#EFE6FB", "#DCC9F5", "#E9DDF8",
                 "#EADCFB", "#F8F4FD", "#FFFFFF", "#FFFFFF", "#F4ECFD", "#FFFFFF", "#13945A", "#B57D00", "#D92B2B")
         }
-        if (i >= 5) return try { tinted(a, dark) } catch (_: Throwable) { get(0, dark) }
+        if (i >= 5) return try { tinted(a, dark) } catch (_: Throwable) { raw(0, dark) }
         return if (dark) Pal(a[0], a[1], a[2], a[3], "#05070D", "#F1F5F9", "#94A3B8", "#0B1220", "#111A2E", "#12324A", "#0C1A2B",
             "#0B1E33", "#060A14", "#05070D", "#0E1828", "#060A14", "#13243D", "#4ADE80", "#FACC15", "#F87171")
         else if (i == 0) Pal(a[4], a[5], a[6], a[7], "#F1F7FB", "#0B1220", "#475569", "#FFFFFF", "#E6F4F8", "#BAE6F0", "#DDF1F6",
