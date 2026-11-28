@@ -235,7 +235,7 @@ class MainActivity : Activity() {
     }
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
-        const val WHATS_NEW = "• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
+        const val WHATS_NEW = "• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
     private var fontR: Typeface? = null
@@ -952,15 +952,9 @@ class MainActivity : Activity() {
         fr.addView(ring, android.widget.FrameLayout.LayoutParams(-1, dp(170), Gravity.CENTER))
         val b = text("", 18f, ON_ACC).apply { gravity = Gravity.CENTER; elevation = dp(12).toFloat(); letterSpacing = 0.08f
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { shape = GradientDrawable.OVAL; setStroke(dp(3), Color.argb(110, 255, 255, 255)) }
-            setOnClickListener { buzz(); if (spEngine != null) speedCancel(true) else speedStart() } }
+            setOnClickListener { buzz(); if (spEngine != null) { speedRestart(); spPhaseTv?.text = T("تست متوقف شد", "Test stopped", "测试已停止") } else speedStart() } }
         spBtn = b
         fr.addView(b, android.widget.FrameLayout.LayoutParams(dp(112), dp(112), Gravity.CENTER))
-        // reset + restart button, right next to START (same gradient style, smaller)
-        val rb = ImageButton(this).apply { setImageDrawable(IconDrawable("refresh", ON_ACC)); scaleType = ImageView.ScaleType.FIT_CENTER; setPadding(dp(12), dp(12), dp(12), dp(12)); elevation = dp(10).toFloat()
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { shape = GradientDrawable.OVAL; setStroke(dp(2), Color.argb(110, 255, 255, 255)) }
-            contentDescription = T("شروع دوباره", "Restart test", "重新测试")
-            setOnClickListener { buzz(); speedRestart() } }
-        fr.addView(rb, android.widget.FrameLayout.LayoutParams(dp(50), dp(50), Gravity.CENTER).apply { leftMargin = dp(96) })
         box.addView(fr, LinearLayout.LayoutParams(-1, dp(170)))
         // three stat tiles
         val row = LinearLayout(this)
