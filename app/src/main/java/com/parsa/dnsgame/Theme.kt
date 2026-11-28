@@ -28,7 +28,7 @@ object Theme {
         listOf("غروب", "Sunset", "日落"), listOf("اقیانوس", "Ocean", "海洋"), listOf("نئون", "Neon", "霓虹"), listOf("کهکشان", "Galaxy", "银河"), listOf("آتش", "Fire", "火焰"),
     )
     /** 12.2: only these show in the picker: 5 best single colors, then 5 two-color combo themes. */
-    val VISIBLE = listOf(0, 1, 22, 23, 17, 33, 34, 35, 36, 37)
+    val VISIBLE = listOf(0, 1, 22, 33, 34, 35, 36, 37)
     /** Second color of a combo theme (for its swatch gradient). */
     val SWATCH2: Map<Int, String> = mapOf(33 to "#EC4899", 34 to "#6366F1", 35 to "#A3E635", 36 to "#22D3EE", 37 to "#FACC15")
     /** A saved theme that is no longer shown falls back to the default. */

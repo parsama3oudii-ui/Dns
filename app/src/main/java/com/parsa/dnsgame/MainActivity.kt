@@ -254,9 +254,9 @@ class MainActivity : Activity() {
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
         val WHATS_NEW: String get() = T(
-            "• پوسته‌ها: فقط ۵ رنگ برتر موندن + ۵ تم ترکیبی جدید (غروب، اقیانوس، نئون، کهکشان، آتش)\n• دکمهٔ «تست» برای DNSهای دستی\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
-            "• Themes: only the 5 best colors remain, plus 5 new two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• Test button for manual DNS\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
-            "• 主题：仅保留 5 种最佳颜色，并新增 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 手动 DNS 新增测试按钮\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
+            "• رنگ‌های طلایی و سرخابی حذف شدن\n• تست DNS دستی با جزئیات کامل: تعداد پاسخ، افت، کمترین/میانه/بیشترین زمان، نوسان، آی‌پی و پینگ سرور بازی و کیفیت\n• پیام «بازی نصب نیست» هم‌رنگ تم شد\n• پوسته‌ها: ۳ رنگ برتر + ۵ تم ترکیبی (غروب، اقیانوس، نئون، کهکشان، آتش)\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
+            "• Gold and magenta removed\n• Detailed manual DNS test: answers, loss, min/median/max time, jitter, game server IP and ping, and quality\n• The game-not-installed message now matches the theme\n• Themes: 3 best colors plus 5 two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
+            "• 移除金色和洋红\n• 手动 DNS 详细测试：响应数、丢失、最低/中位/最高时间、抖动、游戏服务器 IP 与延迟及质量\n• “未安装游戏”提示与主题一致\n• 主题：3 种最佳颜色 + 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
         const val WHATS_NEW_OLD = "• بازی جدید: فری فایر (با کاور اصلی)\n• زیر دکمهٔ اتصال وایرگارد و کانفیگ، نمودار زندهٔ پینگ اتصال (هر ۵ ثانیه)\n• کارت شبکه: قدرت سیگنال وای‌فای/آنتن، پینگ مودم و پینگ اینترنت، و اینکه لگ از کجاست\n• اسکن آی‌پی تمیز کلادفلر در تب کانفیگ، با ساخت کانفیگ با همون آی‌پی\n• حالت بازی در تنظیمات: موقع بازی «مزاحم نشوید» روشن می‌شه\n• نوتیفیکیشن فقط وقتی وصلی نشون داده می‌شه\n• کادر «درباره برنامه» در تنظیمات\n• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
@@ -1556,26 +1556,59 @@ class MainActivity : Activity() {
         setOnClickListener { click() }
     }
 
-    /** 12.2: test one manual DNS — 4 lookups of the selected game's domains, shows ok count and median time. */
-    private fun testManual(ip: String) {
+    /** 12.3: detailed manual DNS test results, shown under each manual DNS row. */
+    private val manualRes = HashMap<String, CharSequence>()
+    private val manualBusy = HashSet<String>()
+    private fun testManual(ip: String, redraw: () -> Unit) {
+        if (ip in manualBusy) return
         val g = GAMES.getOrNull(game)
         val doms = (g?.domains ?: emptyList()).ifEmpty { listOf("www.google.com") }
-        UiKit.toastMake(this, T("در حال تست ", "Testing ", "正在测试 ") + ip + "…", Toast.LENGTH_SHORT).show()
+        manualBusy.add(ip); manualRes[ip] = T("در حال تست…", "Testing…", "正在测试…"); redraw()
         Thread {
-            val times = ArrayList<Long>(); var ok = 0
-            for (k in 0 until 4) {
+            val times = ArrayList<Long>(); var ok = 0; var gameIp: String? = null; val n = 8
+            for (k in 0 until n) {
                 val r = try { Net.resolve(ip, doms[k % doms.size], 1500) } catch (_: Throwable) { -1L to null }
-                if (r.second != null) { ok++; times.add(r.first) }
+                if (r.second != null) { ok++; times.add(r.first); if (gameIp == null) gameIp = r.second }
             }
-            times.sort()
-            val med = if (times.isEmpty()) -1L else times[times.size / 2]
-            ui.post {
-                try {
-                    val msg = if (ok == 0) T("✕ $ip جواب نمی‌ده؛ این DNS کار نمی‌کنه", "✕ $ip doesn't answer; this DNS isn't working", "✕ $ip 无响应，此 DNS 不可用")
-                        else T("✔ $ip کار می‌کنه · ${med}ms · $ok از ۴ جواب داد", "✔ $ip works · ${med}ms · $ok/4 answered", "✔ $ip 可用 · ${med}ms · $ok/4 响应")
-                    UiKit.toastMake(this, msg, Toast.LENGTH_LONG).show()
-                } catch (_: Throwable) {}
+            var jit = 0L
+            if (times.size > 1) jit = (1 until times.size).map { kotlin.math.abs(times[it] - times[it - 1]) }.average().toLong()
+            val sorted = times.sorted()
+            val med = if (sorted.isEmpty()) -1L else sorted[sorted.size / 2]
+            val gp = gameIp?.let { try { Net.pingStats(it) } catch (_: Throwable) { -1L to 999L } }
+            val loss = (n - ok) * 100 / n
+            val sb = android.text.SpannableStringBuilder()
+            fun line(t: String, col: Int, bold: Boolean = false) {
+                if (sb.isNotEmpty()) sb.append("\n")
+                val st = sb.length; sb.append(t)
+                sb.setSpan(android.text.style.ForegroundColorSpan(col), st, sb.length, 0)
+                if (bold) sb.setSpan(android.text.style.StyleSpan(Typeface.BOLD), st, sb.length, 0)
             }
+            if (ok == 0) {
+                line(T("✕ کار نمی‌کنه — به هیچ درخواستی جواب نداد", "✕ Not working — no answer to any query", "✕ 不可用 — 所有查询均无响应"), BAD, true)
+                line(T("پاسخ: ۰ از $n · افت ۱۰۰٪", "Answers: 0/$n · loss 100%", "响应：0/$n · 丢失 100%"), GREY)
+            } else {
+                val gpm = gp?.first ?: -1L
+                val score = maxOf(med, if (gpm > 0) gpm else med)
+                val (q, qc) = when {
+                    loss > 25 -> T("ناپایدار", "Unstable", "不稳定") to BAD
+                    score < 60 && jit < 20 -> T("عالی", "Excellent", "极佳") to GOOD
+                    score < 120 -> T("خوب", "Good", "良好") to GOOD
+                    score < 200 -> T("متوسط", "Fair", "一般") to MID
+                    else -> T("ضعیف", "Weak", "较弱") to BAD
+                }
+                line(T("✔ کار می‌کنه · کیفیت: $q", "✔ Working · quality: $q", "✔ 可用 · 质量：$q"), qc, true)
+                line(T("پاسخ DNS: $ok از $n · افت $loss٪", "DNS answers: $ok/$n · loss $loss%", "DNS 响应：$ok/$n · 丢失 $loss%"), if (loss == 0) FG else MID)
+                line(T("زمان پاسخ: میانه ${med}ms · کمترین ${sorted.first()} · بیشترین ${sorted.last()} · نوسان ${jit}ms",
+                    "Response: median ${med}ms · min ${sorted.first()} · max ${sorted.last()} · jitter ${jit}ms",
+                    "响应：中位 ${med}ms · 最低 ${sorted.first()} · 最高 ${sorted.last()} · 抖动 ${jit}ms"), FG)
+                if (gameIp != null) {
+                    val gpt = if (gpm > 0) T("پینگ ${gpm}ms · نوسان ${gp!!.second}ms", "ping ${gpm}ms · spread ${gp!!.second}ms", "延迟 ${gpm}ms · 波动 ${gp!!.second}ms") else T("پینگ نگرفت", "no ping", "无法 ping")
+                    line(T("سرور بازی: ", "Game server: ", "游戏服务器：") + gameIp + " · " + gpt, if (gpm in 1..119) FG else MID)
+                }
+            }
+            val now = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
+            line(T("بازی: ", "Game: ", "游戏：") + (g?.name ?: "-") + " · " + T("ساعت تست: ", "tested at ", "测试时间：") + now, GREY)
+            ui.post { try { manualBusy.remove(ip); manualRes[ip] = sb; redraw() } catch (_: Throwable) {} }
         }.start()
     }
 
@@ -1596,7 +1629,7 @@ class MainActivity : Activity() {
             customList().forEach { ip ->
                 val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = outline(16); setPadding(dp(12), dp(6), dp(6), dp(6)) }
                 r.addView(text(ip, 15f, FG, true).apply { textDirection = View.TEXT_DIRECTION_LTR; maxLines = 1 }, LinearLayout.LayoutParams(0, -2, 1f))
-                r.addView(btn(T("تست", "Test", "测试")) { testManual(ip) }.apply { textSize = 12f; background = raisedBg(10); setTextColor(FG) }, LinearLayout.LayoutParams(-2, dp(36)).apply { marginEnd = dp(6) })
+                r.addView(btn(if (ip in manualBusy) "…" else T("تست", "Test", "测试")) { testManual(ip) { draw() } }.apply { textSize = 12f; background = raisedBg(10); setTextColor(FG) }, LinearLayout.LayoutParams(-2, dp(36)).apply { marginEnd = dp(6) })
                 r.addView(btn(T("اتصال", "Connect", "连接")) { setDns(ip, null, T("دستی", "Manual", "手动")) }.apply { textSize = 12f; background = accent(10); setTextColor(ON_ACC) }, LinearLayout.LayoutParams(-2, dp(36)).apply { marginEnd = dp(6) })
                 val isSaved = ip in savedList()
                 r.addView(btn(if (isSaved) "✔ " + T("ذخیره شد", "Saved", "已保存") else "💾 " + T("ذخیره", "Save", "保存")) {
@@ -1604,6 +1637,10 @@ class MainActivity : Activity() {
                     draw() }.apply { textSize = 12f; background = if (isSaved) GradientDrawable().apply { setColor(al(GOOD, 36)); cornerRadius = dp(20).toFloat(); setStroke(dp(1), al(GOOD, 120)) } else raisedBg(10); setTextColor(if (isSaved) GOOD else FG) }, LinearLayout.LayoutParams(-2, dp(36)).apply { marginEnd = dp(6) })
                 r.addView(btn("✕") { saveCustom(customList().apply { remove(ip) }); draw() }.apply { textSize = 13f; setTextColor(BAD); setPadding(0, 0, 0, 0); background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(al(BAD, 30)); setStroke(dp(1), al(BAD, 110)) } }, LinearLayout.LayoutParams(dp(36), dp(36)))
                 chips.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+                manualRes[ip]?.let { res ->
+                    chips.addView(text("", 12f, FG).apply { text = res; setLineSpacing(0f, 1.35f); background = GradientDrawable().apply { setColor(CH); cornerRadius = dp(14).toFloat(); setStroke(dp(1), al(R1, 70)) }
+                        setPadding(dp(12), dp(9), dp(12), dp(9)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
+                }
             }
         }
         row.addView(btn(T("افزودن", "Add", "添加")) {
@@ -1703,7 +1740,7 @@ class MainActivity : Activity() {
         try {
             val it = g.pkgs.firstNotNullOfOrNull { p -> try { packageManager.getLaunchIntentForPackage(p) } catch (_: Throwable) { null } }
             if (it != null) { GameMode.on(this); it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); startActivity(it) }
-            else android.widget.Toast.makeText(this, T("این بازی روی گوشی نصب نیست", "This game isn't installed", "未安装此游戏"), android.widget.Toast.LENGTH_SHORT).show()
+            else UiKit.toastMake(this, T("این بازی روی گوشی نصب نیست", "This game isn't installed", "未安装此游戏"), Toast.LENGTH_SHORT).show()
         } catch (_: Throwable) {}
     }
 
