@@ -25,12 +25,20 @@ object Theme {
         listOf("مشکی‌قرمز", "Black red", "黑红"), listOf("مشکی‌طلایی", "Black gold", "黑金"), listOf("مشکی‌آبی", "Black blue", "黑蓝"),
         listOf("مشکی‌سبز", "Black green", "黑绿"), listOf("مشکی‌بنفش", "Black purple", "黑紫"), listOf("مشکی‌فیروزه‌ای", "Black cyan", "黑青"),
         listOf("قهوه‌ای", "Brown", "棕色"), listOf("شرابی", "Wine", "酒红"), listOf("یاسی", "Lilac", "淡紫"), listOf("زیتونی", "Olive", "橄榄"), listOf("هلویی", "Peach", "桃色"),
+        listOf("غروب", "Sunset", "日落"), listOf("اقیانوس", "Ocean", "海洋"), listOf("نئون", "Neon", "霓虹"), listOf("کهکشان", "Galaxy", "银河"), listOf("آتش", "Fire", "火焰"),
     )
+    /** 12.2: only these show in the picker: 5 best single colors, then 5 two-color combo themes. */
+    val VISIBLE = listOf(0, 1, 22, 23, 17, 33, 34, 35, 36, 37)
+    /** Second color of a combo theme (for its swatch gradient). */
+    val SWATCH2: Map<Int, String> = mapOf(33 to "#EC4899", 34 to "#6366F1", 35 to "#A3E635", 36 to "#22D3EE", 37 to "#FACC15")
+    /** A saved theme that is no longer shown falls back to the default. */
+    fun fix(i: Int) = if (i in VISIBLE) i else 0
     val SWATCH = listOf("#22D3EE", "#A855F7", "#3B82F6", "#22C55E", "#EF4444",
         "#EC4899", "#F97316", "#EAB308", "#14B8A6", "#84CC16", "#6366F1", "#F43F5E", "#10B981",
         "#0EA5E9", "#8B5CF6", "#DC143C", "#3EE6B0", "#D946EF", "#FF7F6E", "#A1A1AA",
         "#000000", "#FFFFFF", "#EF4444", "#EAB308", "#3B82F6", "#22C55E", "#A855F7", "#22D3EE",
-        "#A0522D", "#9F1239", "#C084FC", "#84A12B", "#FB9B6B")
+        "#A0522D", "#9F1239", "#C084FC", "#84A12B", "#FB9B6B",
+        "#F97316", "#06B6D4", "#22D3EE", "#A855F7", "#EF4444")
     val COUNT get() = SWATCH.size
 
     // Accent parts: dark r1, acL, acD, acS / light r1, acL, acD, acS
@@ -69,11 +77,17 @@ object Theme {
         listOf("#C084FC", "#E9D5FF", "#7E22CE", "#F3E8FF", "#A855F7", "#C084FC", "#6B21A8", "#9333EA"), // 30 lilac
         listOf("#A3B83A", "#D4E27A", "#5A6B12", "#E6EEB0", "#6B7F1A", "#94A82B", "#3F4D0A", "#556B2F"), // 31 olive
         listOf("#FB9B6B", "#FDC9A8", "#C2541F", "#FEE1CF", "#EA7A45", "#FB9B6B", "#9A3D12", "#C2541F"), // 32 peach
+        // 12.2 combo themes: r1 = first color, acL = second color, so every gradient runs between the two
+        listOf("#F97316", "#EC4899", "#7C2D12", "#FBCFE8", "#EA580C", "#DB2777", "#7C2D12", "#9D174D"), // 33 sunset (orange + pink)
+        listOf("#06B6D4", "#6366F1", "#1E3A8A", "#C7D2FE", "#0891B2", "#4F46E5", "#1E3A8A", "#3730A3"), // 34 ocean (cyan + indigo)
+        listOf("#22D3EE", "#A3E635", "#0E7490", "#D9F99D", "#0891B2", "#65A30D", "#155E75", "#3F6212"), // 35 neon (cyan + lime)
+        listOf("#A855F7", "#22D3EE", "#4C1D95", "#E9D5FF", "#7C3AED", "#0891B2", "#4C1D95", "#5B21B6"), // 36 galaxy (purple + cyan)
+        listOf("#EF4444", "#FACC15", "#7F1D1D", "#FEF08A", "#DC2626", "#CA8A04", "#7F1D1D", "#991B1B"), // 37 fire (red + yellow)
     )
     /** Themes that always use one mode: black ones are always dark, pure white always light. */
     fun forced(i: Int): Boolean? = when (i) { 20, 22, 23, 24, 25, 26, 27 -> true; 21 -> false; else -> null }
 
-    fun index(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("accent", 0).coerceIn(0, COUNT - 1) } catch (_: Throwable) { 0 }
+    fun index(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("accent", 0).let { fix(it) } } catch (_: Throwable) { 0 }
     fun dark(ctx: Context) = forced(index(ctx)) ?: try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getBoolean("dark", true) } catch (_: Throwable) { true }
 
     /** Accent color for notifications, radar, etc. */
