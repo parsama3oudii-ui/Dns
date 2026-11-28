@@ -38,7 +38,10 @@ class DnsVpnService : VpnService() {
 
     private var tun: ParcelFileDescriptor? = null
     private var worker: Thread? = null
-    private val pool = Executors.newFixedThreadPool(6)
+    private val pool = Executors.newFixedThreadPool(16)
+    // 12.4: answer cache so the game's repeated lookups are instant (key = query without its 2-byte id)
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Pair<ByteArray, Long>>()
+    private var lastNote = ""; private var lastNoteAt = 0L
     @Volatile private var d1 = ""; @Volatile private var d2: String? = null
     @Volatile private var pingIp: String? = null; @Volatile private var game = ""
     private var pinger: Thread? = null
@@ -82,8 +85,11 @@ class DnsVpnService : VpnService() {
             .setLargeIcon(largeIcon).setColor(Theme.accent(this))
             .setWhen(since).setShowWhen(true).setUsesChronometer(true)
             .addAction(Notification.Action.Builder(null, "⏹  " + T("قطع اتصال", "Disconnect", "断开"), stopPi).build())
-            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi).also { if (Build.VERSION.SDK_INT >= 26) it.setTimeoutAfter(15_000) }.build()
+            .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi).also { if (Build.VERSION.SDK_INT >= 26) it.setTimeoutAfter(40_000) }.build()
         if (active == null || tun == null) return
+        val now = System.currentTimeMillis()
+        if (title + big == lastNote && now - lastNoteAt < 12_000) return
+        lastNote = title + big; lastNoteAt = now
         try { nm.notify(7, n) } catch (_: Exception) {}
         if (active == null) try { nm.cancel(7) } catch (_: Exception) {}
     }
@@ -94,12 +100,12 @@ class DnsVpnService : VpnService() {
             try {
                 while (!Thread.currentThread().isInterrupted && tun != null) {
                     val ip = pingIp ?: d1
-                    val a = tcpPing(ip); val b2 = tcpPing(ip)
-                    livePing = listOf(a, b2).filter { it >= 0 }.minOrNull() ?: -1L
+                    android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
+                    livePing = tcpPing(ip)
                     if (tun != null) addHistory(livePing)
                     notifyPing()
                     try { DnsWidget.update(this); Usage.sample(this) } catch (_: Throwable) {}
-                    Thread.sleep(2000)
+                    Thread.sleep(4000)
                 }
             } catch (_: InterruptedException) {}
         }.also { it.start() }
@@ -131,6 +137,7 @@ class DnsVpnService : VpnService() {
 
     private fun loop(t: ParcelFileDescriptor) {
         val inp = FileInputStream(t.fileDescriptor); val out = FileOutputStream(t.fileDescriptor)
+        try { android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_URGENT_DISPLAY) } catch (_: Throwable) {}
         val buf = ByteArray(32767)
         while (true) {
             val n = try { inp.read(buf) } catch (e: Exception) { break }
@@ -143,10 +150,25 @@ class DnsVpnService : VpnService() {
             val dstPort = ((p[ihl + 2].toInt() and 0xff) shl 8) or (p[ihl + 3].toInt() and 0xff)
             if (dstPort != 53) continue
             val query = p.copyOfRange(ihl + 8, n)
+            if (query.size < 12) continue
+            val key = android.util.Base64.encodeToString(query, 2, query.size - 2, android.util.Base64.NO_WRAP)
+            val hit = cache[key]
+            if (hit != null) {
+                if (hit.second > System.currentTimeMillis()) {
+                    val c = hit.first.copyOf(); c[0] = query[0]; c[1] = query[1]
+                    queries.incrementAndGet()
+                    try { synchronized(out) { out.write(build(srcIp, srcPort, c)) } } catch (_: Exception) {}
+                    continue
+                } else cache.remove(key)
+            }
             pool.execute {
                 val t0 = System.nanoTime()
-                val ans = forward(query, d1) ?: d2?.let { forward(query, it) }
+                val ans = resolveFast(query)
                 queries.incrementAndGet()
+                if (ans != null && ans.size >= 12 && (ans[3].toInt() and 0x0f) == 0) {
+                    if (cache.size > 3000) cache.clear()
+                    cache[key] = ans to (System.currentTimeMillis() + 90_000)
+                }
                 if (ans == null) { fails.incrementAndGet(); return@execute }
                 totalMs.addAndGet((System.nanoTime() - t0) / 1_000_000)
                 val pkt = build(srcIp, srcPort, ans)
@@ -154,6 +176,35 @@ class DnsVpnService : VpnService() {
             }
         }
     }
+
+    /**
+     * 12.4: never stall the game. Ask the chosen DNS first; if it hasn't answered in 350 ms also ask the
+     * second DNS, and only if both are silent after 1.2 s ask a public backup. First answer wins.
+     */
+    private fun resolveFast(q: ByteArray): ByteArray? = try {
+        DatagramSocket().use { s ->
+            protect(s)
+            val servers = ArrayList<String>().apply { add(d1); d2?.takeIf { it.isNotBlank() && it != d1 }?.let { add(it) }; if (d1 != "1.1.1.1" && d2 != "1.1.1.1") add("1.1.1.1"); if (d1 != "8.8.8.8" && d2 != "8.8.8.8") add("8.8.8.8") }
+            val at = if (servers.size >= 3 && servers[1] != "1.1.1.1") longArrayOf(0, 350, 1200, 1800) else longArrayOf(0, 1000, 1800, 1800)
+            val t0 = System.currentTimeMillis(); var sent = 0; val deadline = t0 + 2600
+            val b = ByteArray(4096); var res: ByteArray? = null
+            while (res == null) {
+                val now = System.currentTimeMillis()
+                while (sent < servers.size && now - t0 >= at[minOf(sent, at.size - 1)]) {
+                    try { s.send(DatagramPacket(q, q.size, InetAddress.getByName(servers[sent]), 53)) } catch (_: Exception) {}
+                    sent++
+                }
+                if (now >= deadline) break
+                val next = if (sent < servers.size) t0 + at[minOf(sent, at.size - 1)] else deadline
+                s.soTimeout = maxOf(1L, minOf(next, deadline) - now).toInt()
+                try {
+                    val r = DatagramPacket(b, b.size); s.receive(r)
+                    if (r.length >= 12 && b[0] == q[0] && b[1] == q[1]) res = b.copyOf(r.length)
+                } catch (_: java.net.SocketTimeoutException) {}
+            }
+            res
+        }
+    } catch (e: Exception) { null }
 
     private fun forward(q: ByteArray, server: String): ByteArray? = try {
         DatagramSocket().use { s ->
@@ -186,7 +237,7 @@ class DnsVpnService : VpnService() {
         active = null
         try { GameMode.off(this) } catch (_: Throwable) {}
         try { tun?.close() } catch (_: Exception) {}
-        tun = null; worker?.interrupt(); worker = null
+        tun = null; worker?.interrupt(); worker = null; cache.clear(); lastNote = ""
         pinger?.let { it.interrupt(); try { if (it !== Thread.currentThread()) it.join(500) } catch (_: Throwable) {} }; pinger = null; livePing = -1L
         try { (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(7) } catch (_: Exception) {}
         // a late ping update can re-post the notification; clear it again shortly after disconnecting
