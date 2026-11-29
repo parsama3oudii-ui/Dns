@@ -6,6 +6,11 @@ import android.text.style.ReplacementSpan
 
 /** Simple line icons drawn on a 24x24 grid, scaled to the bounds. */
 class IconDrawable(private val kind: String, private val color: Int) : Drawable() {
+    companion object {
+        /** 12.7: when set (Game Booster theme), icons drawn in [gradKey] get this indigo -> sky -> cyan gradient. */
+        @JvmStatic var grad: IntArray? = null
+        @JvmStatic var gradKey: Int = 0
+    }
     private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; this.color = this@IconDrawable.color }
     private val f = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; this.color = this@IconDrawable.color }
 
@@ -13,6 +18,8 @@ class IconDrawable(private val kind: String, private val color: Int) : Drawable(
         val b = bounds; if (b.width() <= 0) return
         c.save()
         c.translate(b.left.toFloat(), b.top.toFloat()); c.scale(b.width() / 24f, b.height() / 24f)
+        val g = grad
+        if (g != null && color == gradKey) { val sh = LinearGradient(3f, 21f, 21f, 3f, g, null, Shader.TileMode.CLAMP); p.shader = sh; f.shader = sh } else { p.shader = null; f.shader = null }
         try { paint(c) } catch (_: Throwable) {}
         c.restore()
     }

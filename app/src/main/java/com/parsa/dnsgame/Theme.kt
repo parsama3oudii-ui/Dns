@@ -31,7 +31,7 @@ object Theme {
     /** 12.2: only these show in the picker: 5 best single colors, then 5 two-color combo themes. */
     val VISIBLE = listOf(38, 0, 1, 22, 33, 34, 35, 36, 37)
     /** Second color of a combo theme (for its swatch gradient). */
-    val SWATCH2: Map<Int, String> = mapOf(33 to "#EC4899", 34 to "#6366F1", 35 to "#A3E635", 36 to "#22D3EE", 37 to "#FACC15", 38 to "#A855F7")
+    val SWATCH2: Map<Int, String> = mapOf(33 to "#EC4899", 34 to "#6366F1", 35 to "#A3E635", 36 to "#22D3EE", 37 to "#FACC15", 38 to "#12F3F4")
     /** A saved theme that is no longer shown falls back to the default. */
     fun fix(i: Int) = if (i in VISIBLE) i else GB
     /** 12.6: Game Booster colors (navy surfaces, electric blue to neon purple), the default theme. */
@@ -41,7 +41,7 @@ object Theme {
         "#0EA5E9", "#8B5CF6", "#DC143C", "#3EE6B0", "#D946EF", "#FF7F6E", "#A1A1AA",
         "#000000", "#FFFFFF", "#C81E1E", "#EAB308", "#3B82F6", "#22C55E", "#A855F7", "#22D3EE",
         "#A0522D", "#9F1239", "#C084FC", "#84A12B", "#FB9B6B",
-        "#F97316", "#06B6D4", "#22D3EE", "#A855F7", "#C81E1E", "#4F7CFF")
+        "#F97316", "#06B6D4", "#22D3EE", "#A855F7", "#C81E1E", "#3253F7")
     val COUNT get() = SWATCH.size
 
     // Accent parts: dark r1, acL, acD, acS / light r1, acL, acD, acS
@@ -86,7 +86,7 @@ object Theme {
         listOf("#22D3EE", "#A3E635", "#0E7490", "#D9F99D", "#0891B2", "#65A30D", "#155E75", "#3F6212"), // 35 neon (cyan + lime)
         listOf("#A855F7", "#22D3EE", "#4C1D95", "#E9D5FF", "#7C3AED", "#0891B2", "#4C1D95", "#5B21B6"), // 36 galaxy (purple + cyan)
         listOf("#EF4444", "#FACC15", "#7F1D1D", "#FEF08A", "#DC2626", "#CA8A04", "#7F1D1D", "#991B1B"), // 37 fire (red + yellow)
-        listOf("#4F7CFF", "#A855F7", "#1E2A78", "#C7D2FE", "#4F7CFF", "#A855F7", "#1E2A78", "#C7D2FE"), // 38 game booster
+        listOf("#179BFC", "#12F3F4", "#3253F7", "#A5F3FC", "#179BFC", "#12F3F4", "#3253F7", "#A5F3FC"), // 38 game booster (12.7: colors from its icon)
     )
     /** Themes that always use one mode: black ones are always dark, pure white always light. */
     fun forced(i: Int): Boolean? = when (i) { 38, 20, 22, 23, 24, 25, 26, 27 -> true; 21 -> false; else -> null }
@@ -138,8 +138,8 @@ object Theme {
     private fun raw(i0: Int, dark: Boolean): Pal {
         val i = i0.coerceIn(0, ACC.size - 1)
         val a = ACC[i]
-        if (i == GB) return Pal(a[0], a[1], a[2], a[3], "#070A1C", "#EEF1FF", "#8B93B8", "#0F1433", "#161C45", "#2A3270", "#1A2050",
-            "#12184A", "#080B22", "#070A1C", "#121842", "#0A0E28", "#1A2155", "#00E5A0", "#FFC83D", "#FF4D6D")
+        if (i == GB) return Pal(a[0], a[1], a[2], a[3], "#091226", "#EAF4FF", "#8A9BBF", "#0F1A33", "#142142", "#22336A", "#18264D",
+            "#0F1C3D", "#0A1429", "#091226", "#102045", "#0B1630", "#172650", "#12F3B0", "#FFC83D", "#FF4D6D")
         if (i in 20..27 && i != 21) return Pal(a[0], a[1], a[2], a[3], "#000000", "#FFFFFF", "#A3A3A3", "#0A0A0A", "#141414", "#2E2E2E", "#1A1A1A",
             "#0F0F0F", "#000000", "#000000", "#0C0C0C", "#030303", "#1C1C1C", "#4ADE80", "#FACC15", "#F87171", if (i == 20) "#000000" else "#FFFFFF")
         if (i == 21) return Pal(a[4], a[5], a[6], a[7], "#FFFFFF", "#000000", "#525252", "#FFFFFF", "#F2F2F2", "#BDBDBD", "#E0E0E0",
