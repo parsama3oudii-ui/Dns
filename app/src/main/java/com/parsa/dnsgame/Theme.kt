@@ -26,28 +26,31 @@ object Theme {
         listOf("مشکی‌سبز", "Black green", "黑绿"), listOf("مشکی‌بنفش", "Black purple", "黑紫"), listOf("مشکی‌فیروزه‌ای", "Black cyan", "黑青"),
         listOf("قهوه‌ای", "Brown", "棕色"), listOf("شرابی", "Wine", "酒红"), listOf("یاسی", "Lilac", "淡紫"), listOf("زیتونی", "Olive", "橄榄"), listOf("هلویی", "Peach", "桃色"),
         listOf("غروب", "Sunset", "日落"), listOf("اقیانوس", "Ocean", "海洋"), listOf("نئون", "Neon", "霓虹"), listOf("کهکشان", "Galaxy", "银河"), listOf("آتش", "Fire", "火焰"),
+        listOf("گیم بوستر", "Game Booster", "游戏加速"),
     )
     /** 12.2: only these show in the picker: 5 best single colors, then 5 two-color combo themes. */
-    val VISIBLE = listOf(0, 1, 22, 33, 34, 35, 36, 37)
+    val VISIBLE = listOf(38, 0, 1, 22, 33, 34, 35, 36, 37)
     /** Second color of a combo theme (for its swatch gradient). */
-    val SWATCH2: Map<Int, String> = mapOf(33 to "#EC4899", 34 to "#6366F1", 35 to "#A3E635", 36 to "#22D3EE", 37 to "#FACC15")
+    val SWATCH2: Map<Int, String> = mapOf(33 to "#EC4899", 34 to "#6366F1", 35 to "#A3E635", 36 to "#22D3EE", 37 to "#FACC15", 38 to "#A855F7")
     /** A saved theme that is no longer shown falls back to the default. */
-    fun fix(i: Int) = if (i in VISIBLE) i else 0
-    val SWATCH = listOf("#22D3EE", "#A855F7", "#3B82F6", "#22C55E", "#EF4444",
+    fun fix(i: Int) = if (i in VISIBLE) i else GB
+    /** 12.6: Game Booster colors (navy surfaces, electric blue to neon purple), the default theme. */
+    const val GB = 38
+    val SWATCH = listOf("#22D3EE", "#9333EA", "#3B82F6", "#22C55E", "#EF4444",
         "#EC4899", "#F97316", "#EAB308", "#14B8A6", "#84CC16", "#6366F1", "#F43F5E", "#10B981",
         "#0EA5E9", "#8B5CF6", "#DC143C", "#3EE6B0", "#D946EF", "#FF7F6E", "#A1A1AA",
-        "#000000", "#FFFFFF", "#EF4444", "#EAB308", "#3B82F6", "#22C55E", "#A855F7", "#22D3EE",
+        "#000000", "#FFFFFF", "#C81E1E", "#EAB308", "#3B82F6", "#22C55E", "#A855F7", "#22D3EE",
         "#A0522D", "#9F1239", "#C084FC", "#84A12B", "#FB9B6B",
-        "#F97316", "#06B6D4", "#22D3EE", "#A855F7", "#EF4444")
+        "#F97316", "#06B6D4", "#22D3EE", "#A855F7", "#C81E1E", "#4F7CFF")
     val COUNT get() = SWATCH.size
 
     // Accent parts: dark r1, acL, acD, acS / light r1, acL, acD, acS
     private val ACC = listOf(
         listOf("#22D3EE", "#67E8F9", "#0E7490", "#A5F3FC", "#0891B2", "#22D3EE", "#0E7490", "#0E7490"),
-        listOf("#A855F7", "#D8B4FE", "#6B21A8", "#E9D5FF", "#7C3AED", "#A78BFA", "#5B21B6", "#6D28D9"),
+        listOf("#9333EA", "#C084FC", "#581C87", "#E9D5FF", "#6D28D9", "#8B5CF6", "#4C1D95", "#5B21B6"),
         listOf("#3B82F6", "#93C5FD", "#1E40AF", "#BFDBFE", "#2563EB", "#60A5FA", "#1E40AF", "#1D4ED8"),
         listOf("#22C55E", "#86EFAC", "#15803D", "#BBF7D0", "#16A34A", "#4ADE80", "#166534", "#15803D"),
-        listOf("#EF4444", "#FCA5A5", "#B91C1C", "#FECACA", "#DC2626", "#F87171", "#991B1B", "#B91C1C"),
+        listOf("#C81E1E", "#E04848", "#7A1010", "#F3A5A5", "#B91C1C", "#DC2626", "#7F1D1D", "#991B1B"),
         // extras
         listOf("#EC4899", "#F9A8D4", "#9D174D", "#FBCFE8", "#DB2777", "#F472B6", "#9D174D", "#BE185D"), // pink
         listOf("#F97316", "#FDBA74", "#9A3412", "#FED7AA", "#EA580C", "#FB923C", "#9A3412", "#C2410C"), // orange
@@ -66,7 +69,7 @@ object Theme {
         listOf("#A1A1AA", "#E4E4E7", "#52525B", "#D4D4D8", "#71717A", "#A1A1AA", "#3F3F46", "#52525B"), // silver
         listOf("#F5F5F5", "#FFFFFF", "#A3A3A3", "#D4D4D4", "#F5F5F5", "#FFFFFF", "#A3A3A3", "#D4D4D4"), // 20 black (white accent on pure black)
         listOf("#111111", "#404040", "#000000", "#000000", "#111111", "#404040", "#000000", "#000000"), // 21 pure white (black accent)
-        listOf("#EF4444", "#FCA5A5", "#B91C1C", "#FECACA", "#EF4444", "#FCA5A5", "#B91C1C", "#FECACA"), // 22 black red
+        listOf("#C81E1E", "#E04848", "#7A1010", "#F3A5A5", "#C81E1E", "#E04848", "#7A1010", "#F3A5A5"), // 22 black red (12.6: darker)
         listOf("#EAB308", "#FDE047", "#854D0E", "#FEF08A", "#EAB308", "#FDE047", "#854D0E", "#FEF08A"), // 23 black gold
         listOf("#3B82F6", "#93C5FD", "#1E40AF", "#BFDBFE", "#3B82F6", "#93C5FD", "#1E40AF", "#BFDBFE"), // 24 black blue
         listOf("#22C55E", "#86EFAC", "#15803D", "#BBF7D0", "#22C55E", "#86EFAC", "#15803D", "#BBF7D0"), // 25 black green
@@ -83,11 +86,12 @@ object Theme {
         listOf("#22D3EE", "#A3E635", "#0E7490", "#D9F99D", "#0891B2", "#65A30D", "#155E75", "#3F6212"), // 35 neon (cyan + lime)
         listOf("#A855F7", "#22D3EE", "#4C1D95", "#E9D5FF", "#7C3AED", "#0891B2", "#4C1D95", "#5B21B6"), // 36 galaxy (purple + cyan)
         listOf("#EF4444", "#FACC15", "#7F1D1D", "#FEF08A", "#DC2626", "#CA8A04", "#7F1D1D", "#991B1B"), // 37 fire (red + yellow)
+        listOf("#4F7CFF", "#A855F7", "#1E2A78", "#C7D2FE", "#4F7CFF", "#A855F7", "#1E2A78", "#C7D2FE"), // 38 game booster
     )
     /** Themes that always use one mode: black ones are always dark, pure white always light. */
-    fun forced(i: Int): Boolean? = when (i) { 20, 22, 23, 24, 25, 26, 27 -> true; 21 -> false; else -> null }
+    fun forced(i: Int): Boolean? = when (i) { 38, 20, 22, 23, 24, 25, 26, 27 -> true; 21 -> false; else -> null }
 
-    fun index(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("accent", 0).let { fix(it) } } catch (_: Throwable) { 0 }
+    fun index(ctx: Context) = try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("accent", GB).let { fix(it) } } catch (_: Throwable) { GB }
     fun dark(ctx: Context) = forced(index(ctx)) ?: try { ctx.getSharedPreferences("s", Context.MODE_PRIVATE).getBoolean("dark", true) } catch (_: Throwable) { true }
 
     /** Accent color for notifications, radar, etc. */
@@ -125,7 +129,7 @@ object Theme {
     /** Dark mode a bit deeper (12.1): surfaces pulled ~30% toward black; accents and text unchanged. */
     fun get(i0: Int, dark: Boolean): Pal {
         val p = raw(i0, dark)
-        if (!dark) return p
+        if (!dark || i0 == GB) return p
         fun d(c: String) = mix(c, "#000000", 0.30f)
         return p.copy(bg = d(p.bg), card = d(p.card), ch = d(p.ch), st1 = d(p.st1), st2 = d(p.st2),
             g1 = d(p.g1), g2 = d(p.g2), g3 = d(p.g3), cg1 = d(p.cg1), cg2 = d(p.cg2), raise = d(p.raise))
@@ -134,6 +138,8 @@ object Theme {
     private fun raw(i0: Int, dark: Boolean): Pal {
         val i = i0.coerceIn(0, ACC.size - 1)
         val a = ACC[i]
+        if (i == GB) return Pal(a[0], a[1], a[2], a[3], "#070A1C", "#EEF1FF", "#8B93B8", "#0F1433", "#161C45", "#2A3270", "#1A2050",
+            "#12184A", "#080B22", "#070A1C", "#121842", "#0A0E28", "#1A2155", "#00E5A0", "#FFC83D", "#FF4D6D")
         if (i in 20..27 && i != 21) return Pal(a[0], a[1], a[2], a[3], "#000000", "#FFFFFF", "#A3A3A3", "#0A0A0A", "#141414", "#2E2E2E", "#1A1A1A",
             "#0F0F0F", "#000000", "#000000", "#0C0C0C", "#030303", "#1C1C1C", "#4ADE80", "#FACC15", "#F87171", if (i == 20) "#000000" else "#FFFFFF")
         if (i == 21) return Pal(a[4], a[5], a[6], a[7], "#FFFFFF", "#000000", "#525252", "#FFFFFF", "#F2F2F2", "#BDBDBD", "#E0E0E0",

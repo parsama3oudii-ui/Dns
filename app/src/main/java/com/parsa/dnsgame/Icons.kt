@@ -6,7 +6,7 @@ import android.text.style.ReplacementSpan
 
 /** Simple line icons drawn on a 24x24 grid, scaled to the bounds. */
 class IconDrawable(private val kind: String, private val color: Int) : Drawable() {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; this.color = this@IconDrawable.color }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = 2.6f; strokeCap = Paint.Cap.ROUND; strokeJoin = Paint.Join.ROUND; this.color = this@IconDrawable.color }
     private val f = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL; this.color = this@IconDrawable.color }
 
     override fun draw(c: Canvas) {
