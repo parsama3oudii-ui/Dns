@@ -54,7 +54,7 @@ object Owner {
     private fun call(method: String, url: String, tok: String, body: String? = null): Pair<Int, String> {
         val c = URL(url).openConnection() as HttpURLConnection
         try {
-            c.requestMethod = method; c.connectTimeout = 10000; c.readTimeout = 15000; c.useCaches = false
+            c.requestMethod = method; c.connectTimeout = 15000; c.readTimeout = 120000; c.useCaches = false
             c.setRequestProperty("Authorization", "Bearer $tok")
             c.setRequestProperty("Accept", "application/vnd.github+json")
             c.setRequestProperty("User-Agent", "DNS-app")
@@ -87,6 +87,14 @@ object Owner {
                 (try { JSONArray(raw) } catch (_: Throwable) { JSONArray() }) to o.optString("sha", "").ifBlank { null } }
             else -> null
         }
+    } catch (_: Throwable) { null }
+
+    /** Blocking. Uploads a photo or video to ads/ in the repo; returns its public raw address, or null. */
+    fun upload(c: Context, data: ByteArray, ext: String): String? = try {
+        val tok = token(c) ?: throw IllegalStateException()
+        val name = "ad-" + System.currentTimeMillis() + "." + ext
+        val body = JSONObject().apply { put("message", "ads: media from app"); put("branch", "main"); put("content", Base64.encodeToString(data, Base64.NO_WRAP)) }.toString()
+        if (call("PUT", "$REPO/contents/ads/$name", tok, body).first in 200..299) "https://raw.githubusercontent.com/parsama3oudii-ui/Dns/main/ads/$name" else null
     } catch (_: Throwable) { null }
 
     /** Blocking. Writes ads.json; returns true on success. Also refreshes the local copy so the strip updates at once. */

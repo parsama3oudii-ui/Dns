@@ -30,7 +30,7 @@ import kotlin.math.abs
  */
 class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, private val bg1: Int, private val bg2: Int,
               private val fg: Int, private val grey: Int, private val font: Typeface?, private val fontR: Typeface?) : FrameLayout(ctx) {
-    data class Ad(val title: String, val text: String, val image: String, val link: String, val color: Int?)
+    data class Ad(val title: String, val text: String, val image: String, val link: String, val color: Int?, val video: String = "")
     companion object {
         private const val RAW = "https://raw.githubusercontent.com/parsama3oudii-ui/Dns/main/ads.json"
         private const val API = "https://api.github.com/repos/parsama3oudii-ui/Dns/contents/ads.json?ref=main"
@@ -44,7 +44,8 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
     private var cur: View? = null
     private var downX = 0f
     private var moved = false
-    private val tick = object : Runnable { override fun run() { if (ads.size > 1) go(1); h.postDelayed(this, 4000) } }
+    private fun delay() = if (ads.getOrNull(idx)?.video?.isNotBlank() == true) 12000L else 4000L
+    private val tick = object : Runnable { override fun run() { if (ads.size > 1) go(1); h.postDelayed(this, delay()) } }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
     private fun al(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
@@ -80,9 +81,9 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
             val a = JSONArray(s.trim())
             (0 until a.length()).mapNotNull { i -> val o = a.optJSONObject(i) ?: return@mapNotNull null
                 if (o.optBoolean("off", false)) return@mapNotNull null
-                val t = o.optString("title", ""); val x = o.optString("text", ""); val im = o.optString("image", "")
-                if (t.isBlank() && x.isBlank() && im.isBlank()) null
-                else Ad(t, x, im, o.optString("link", ""), try { o.optString("color", "").takeIf { it.isNotBlank() }?.let { Color.parseColor(it) } } catch (_: Throwable) { null }) }
+                val t = o.optString("title", ""); val x = o.optString("text", ""); val im = o.optString("image", ""); val vd = o.optString("video", "").takeIf { it.startsWith("https://") } ?: ""
+                if (t.isBlank() && x.isBlank() && im.isBlank() && vd.isBlank()) null
+                else Ad(t, x, im, o.optString("link", ""), try { o.optString("color", "").takeIf { it.isNotBlank() }?.let { Color.parseColor(it) } } catch (_: Throwable) { null }, vd) }
         }
     } catch (_: Throwable) { null }
 
@@ -93,9 +94,11 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         pager.removeAllViews(); cur = null
         if (list.isEmpty()) { visibility = GONE; return }
         visibility = VISIBLE
+        // photo/video-only ads get a taller card
+        pager.layoutParams = pager.layoutParams.apply { height = if (list.any { it.title.isBlank() && it.text.isBlank() }) dp(160) else dp(84) }
         cur = page(list[0]).also { pager.addView(it, LayoutParams(-1, -1)) }
         drawDots()
-        h.postDelayed(tick, 4000)
+        h.postDelayed(tick, delay())
     }
 
     private fun drawDots() {
@@ -109,6 +112,18 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         val c = a.color ?: accent
         val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(10), dp(14), dp(10))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(al(c, 70), al(c, 10))).apply { cornerRadius = dp(18).toFloat() } }
+        if (a.video.isNotBlank()) {
+            // video ad: muted, looping, fills the card; the whole card opens the ad's link
+            val fr = FrameLayout(context)
+            val vv = android.widget.VideoView(context)
+            fr.addView(vv, LayoutParams(-1, -1, Gravity.CENTER))
+            vv.setOnPreparedListener { mp -> try { mp.isLooping = true; mp.setVolume(0f, 0f) } catch (_: Throwable) {}; vv.start() }
+            vv.setOnErrorListener { _, _, _ -> true }
+            try { vv.setVideoURI(Uri.parse(a.video)) } catch (_: Throwable) {}
+            if (a.title.isNotBlank()) fr.addView(TextView(context).apply { text = a.title; textSize = 14f; setTextColor(Color.WHITE); typeface = font; setShadowLayer(6f, 0f, 1f, Color.BLACK); setPadding(dp(12), dp(8), dp(12), dp(8)) },
+                LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START))
+            return fr
+        }
         val onlyImg = a.title.isBlank() && a.text.isBlank() && a.image.isNotBlank()
         if (a.image.isNotBlank()) {
             val iv = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
@@ -161,7 +176,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
                     if (abs(dx) > dp(40)) { val rtl = layoutDirection == LAYOUT_DIRECTION_RTL; go(if ((dx < 0) != rtl) 1 else -1) }
                     else if (!moved) ads.getOrNull(idx)?.link?.takeIf { it.isNotBlank() }?.let { try { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(it)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } catch (_: Throwable) {} }
                 }
-                h.postDelayed(tick, 4000)
+                h.postDelayed(tick, delay())
             }
         }
         return true
