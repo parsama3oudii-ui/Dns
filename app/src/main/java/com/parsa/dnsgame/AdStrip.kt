@@ -82,7 +82,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
             (0 until a.length()).mapNotNull { i -> val o = a.optJSONObject(i) ?: return@mapNotNull null
                 if (o.optBoolean("off", false)) return@mapNotNull null
                 val t = o.optString("title", ""); val x = o.optString("text", ""); val im = o.optString("image", ""); val vd = o.optString("video", "").takeIf { it.startsWith("https://") } ?: ""
-                if (t.isBlank() && x.isBlank() && im.isBlank() && vd.isBlank()) null
+                if (t.isBlank() && x.isBlank() && im.isBlank() && vd.isBlank() && o.optString("link", "").isBlank()) null
                 else Ad(t, x, im, o.optString("link", ""), try { o.optString("color", "").takeIf { it.isNotBlank() }?.let { Color.parseColor(it) } } catch (_: Throwable) { null }, vd) }
         }
     } catch (_: Throwable) { null }
@@ -137,7 +137,9 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
             } catch (_: Throwable) {} }.apply { isDaemon = true }.start()
         }
         if (!onlyImg) {
+            val linkOnly = a.title.isBlank() && a.text.isBlank() && a.image.isBlank()
             val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
+            if (linkOnly) col.addView(TextView(context).apply { text = a.link.substringAfter("://").trimEnd('/'); textSize = 14f; setTextColor(fg); typeface = font; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; textDirection = TEXT_DIRECTION_LTR })
             if (a.title.isNotBlank()) col.addView(TextView(context).apply { text = a.title; textSize = 15f; setTextColor(fg); typeface = font; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
             if (a.text.isNotBlank()) col.addView(TextView(context).apply { text = a.text; textSize = 12f; setTextColor(grey); typeface = fontR ?: font; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
             row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
