@@ -52,6 +52,8 @@ class IconDrawable(private val kind: String, private val color: Int) : Drawable(
             "bolt" -> { val q = path(13f, 2f, 5f, 13.5f, 11f, 13.5f, 10f, 22f, 19f, 10f, 13f, 10f, close = true); c.drawPath(q, f) }
             "download" -> { c.drawLine(12f, 4f, 12f, 15f, p); c.drawPath(path(7f, 10f, 12f, 15f, 17f, 10f), p); c.drawLine(5f, 20f, 19f, 20f, p) }
             "upload" -> { c.drawLine(12f, 15f, 12f, 4f, p); c.drawPath(path(7f, 9f, 12f, 4f, 17f, 9f), p); c.drawLine(5f, 20f, 19f, 20f, p) }
+            "bookmark" -> { c.drawPath(path(6.5f, 3.5f, 17.5f, 3.5f, 17.5f, 20.5f, 12f, 15.5f, 6.5f, 20.5f, close = true), p) }
+            "bookmarkf" -> { val q = path(6.5f, 3.5f, 17.5f, 3.5f, 17.5f, 20.5f, 12f, 15.5f, 6.5f, 20.5f, close = true); c.drawPath(q, f); c.drawPath(q, p) }
             "info" -> { c.drawCircle(12f, 12f, 9f, p); c.drawLine(12f, 11f, 12f, 16.5f, p); c.drawCircle(12f, 7.6f, 1.3f, f) }
             "palette" -> { c.drawCircle(12f, 12f, 9f, p); c.drawCircle(8.5f, 9f, 1.5f, f); c.drawCircle(13f, 7.5f, 1.5f, f); c.drawCircle(16.5f, 11f, 1.5f, f); c.drawCircle(9f, 14.5f, 1.5f, f) }
             "apps" -> { rr(c, 4f, 4f, 10.5f, 10.5f, 1.8f); rr(c, 13.5f, 4f, 20f, 10.5f, 1.8f); rr(c, 4f, 13.5f, 10.5f, 20f, 1.8f); rr(c, 13.5f, 13.5f, 20f, 20f, 1.8f) }
