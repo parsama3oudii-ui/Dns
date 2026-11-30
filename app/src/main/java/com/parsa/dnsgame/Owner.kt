@@ -106,7 +106,16 @@ object Owner {
             put("content", Base64.encodeToString(pretty.toByteArray(), Base64.NO_WRAP))
             if (sha != null) put("sha", sha)
         }.toString()
-        val ok = call("PUT", "$REPO/contents/ads.json", tok, body).first in 200..299
+        var ok = call("PUT", "$REPO/contents/ads.json", tok, body).first in 200..299
+        // 13.2: right after a media upload GitHub can reject the write (409/422, stale sha). Re-read the current sha and retry.
+        var tries = 0
+        while (!ok && tries < 4) {
+            tries++; Thread.sleep(1500L * tries)
+            val (gc, gt) = call("GET", "$REPO/contents/ads.json?ref=main&t=" + System.currentTimeMillis(), tok)
+            val cur = if (gc == 200) JSONObject(gt).optString("sha", "").ifBlank { null } else null
+            val b2 = JSONObject(body).apply { if (cur != null) put("sha", cur) else remove("sha") }.toString()
+            ok = call("PUT", "$REPO/contents/ads.json", tok, b2).first in 200..299
+        }
         if (ok) c.getSharedPreferences("s", Context.MODE_PRIVATE).edit().putString("ads", pretty).apply()
         ok
     } catch (_: Throwable) { false }
