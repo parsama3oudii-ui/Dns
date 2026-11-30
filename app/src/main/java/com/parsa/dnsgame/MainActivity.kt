@@ -254,9 +254,9 @@ class MainActivity : Activity() {
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
         val WHATS_NEW: String get() = T(
-            "• نوار تبلیغات کشویی زیر دکمهٔ تنظیمات که هر ۴ ثانیه عوض می‌شه و فقط صاحب برنامه می‌تونه تبلیغ اضافه کنه\n• تم گیم بوستر با رنگ‌های دقیق آیکونش (سرمه‌ای، نیلی، آبی، فیروزه‌ای)؛ آیکون‌ها و دکمهٔ اتصال هم گرادیان همون رنگ‌ها رو گرفتن\n• تم جدید «گیم بوستر» (سرمه‌ای با آبی و بنفش نئونی) و پیش‌فرض شد؛ شکل برنامه همونه\n• بنفش پررنگ‌تر و قرمز تیره‌تر شد\n• آیکون‌ها برجسته‌تر شدن\n• بعد از پیدا شدن DNS، کادر توضیح پایین DNS حذف می‌شه\n• تست سرعت وقتی از تبش بیرون بری و برگردی، به حالت عادی برمی‌گرده\n• دیگه موقع بازی DNS باعث لگ و قطعی نمی‌شه: جواب‌ها کش می‌شن، اگه DNS دیر جواب بده DNS دوم و پشتیبان همزمان امتحان می‌شن، و پینگ پس‌زمینه سبک‌تر شده\n• دایرهٔ اتصال DNS حالا شبیه عقربه‌شمار تست سرعته و دکمه‌اش علامت روشن/خاموش (⏻) داره\n• رنگ‌های طلایی و سرخابی حذف شدن\n• تست DNS دستی با جزئیات کامل: تعداد پاسخ، افت، کمترین/میانه/بیشترین زمان، نوسان، آی‌پی و پینگ سرور بازی و کیفیت\n• پیام «بازی نصب نیست» هم‌رنگ تم شد\n• پوسته‌ها: ۳ رنگ برتر + ۵ تم ترکیبی (غروب، اقیانوس، نئون، کهکشان، آتش)\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
-            "• A swipeable ad strip under the settings button that changes every 4 seconds; only the app owner can add ads\n• Game Booster theme now uses the exact colors of its icon (navy, indigo, blue, cyan); icons and the connect button use the same gradient\n• New \"Game Booster\" theme (navy with neon blue and purple), now the default; layout unchanged\n• Deeper purple and darker red\n• Bolder icons\n• The info box under DNS hides once DNS are found\n• Speed test resets when you leave its tab and come back\n• DNS no longer causes lag or drops in-game: answers are cached, a slow DNS is raced against the second and a backup, and background pinging is lighter\n• The DNS connect dial now looks like the speed test gauge, with an on/off (⏻) button\n• Gold and magenta removed\n• Detailed manual DNS test: answers, loss, min/median/max time, jitter, game server IP and ping, and quality\n• The game-not-installed message now matches the theme\n• Themes: 3 best colors plus 5 two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
-            "• 设置按钮下方新增可滑动广告栏，每 4 秒切换，仅应用所有者可添加广告\n• 游戏加速主题采用其图标的精确配色（深蓝、靛蓝、蓝、青）；图标与连接按钮使用同款渐变\n• 新增“游戏加速”主题（深蓝配霓虹蓝紫），设为默认；布局不变\n• 紫色更深，红色更暗\n• 图标更醒目\n• 找到 DNS 后隐藏底部说明框\n• 离开测速页再回来时自动重置\n• 游戏中 DNS 不再造成卡顿或断线：缓存应答，慢 DNS 时同时尝试备用，后台测速更轻\n• DNS 连接表盘改为测速仪表样式，按钮为开关 (⏻) 图标\n• 移除金色和洋红\n• 手动 DNS 详细测试：响应数、丢失、最低/中位/最高时间、抖动、游戏服务器 IP 与延迟及质量\n• “未安装游戏”提示与主题一致\n• 主题：3 种最佳颜色 + 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
+            "• حالت مدیر: ۷ بار پشت هم روی شمارهٔ نسخه بزن و با رمزت از خود برنامه تبلیغ و استوری بذار، مخفی یا حذف کن\n• نوار تبلیغات کشویی زیر دکمهٔ تنظیمات که هر ۴ ثانیه عوض می‌شه و فقط صاحب برنامه می‌تونه تبلیغ اضافه کنه\n• تم گیم بوستر با رنگ‌های دقیق آیکونش (سرمه‌ای، نیلی، آبی، فیروزه‌ای)؛ آیکون‌ها و دکمهٔ اتصال هم گرادیان همون رنگ‌ها رو گرفتن\n• تم جدید «گیم بوستر» (سرمه‌ای با آبی و بنفش نئونی) و پیش‌فرض شد؛ شکل برنامه همونه\n• بنفش پررنگ‌تر و قرمز تیره‌تر شد\n• آیکون‌ها برجسته‌تر شدن\n• بعد از پیدا شدن DNS، کادر توضیح پایین DNS حذف می‌شه\n• تست سرعت وقتی از تبش بیرون بری و برگردی، به حالت عادی برمی‌گرده\n• دیگه موقع بازی DNS باعث لگ و قطعی نمی‌شه: جواب‌ها کش می‌شن، اگه DNS دیر جواب بده DNS دوم و پشتیبان همزمان امتحان می‌شن، و پینگ پس‌زمینه سبک‌تر شده\n• دایرهٔ اتصال DNS حالا شبیه عقربه‌شمار تست سرعته و دکمه‌اش علامت روشن/خاموش (⏻) داره\n• رنگ‌های طلایی و سرخابی حذف شدن\n• تست DNS دستی با جزئیات کامل: تعداد پاسخ، افت، کمترین/میانه/بیشترین زمان، نوسان، آی‌پی و پینگ سرور بازی و کیفیت\n• پیام «بازی نصب نیست» هم‌رنگ تم شد\n• پوسته‌ها: ۳ رنگ برتر + ۵ تم ترکیبی (غروب، اقیانوس، نئون، کهکشان، آتش)\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
+            "• Owner mode: tap the version 7 times quickly, enter your password, and post, hide or delete ads and stories from inside the app\n• A swipeable ad strip under the settings button that changes every 4 seconds; only the app owner can add ads\n• Game Booster theme now uses the exact colors of its icon (navy, indigo, blue, cyan); icons and the connect button use the same gradient\n• New \"Game Booster\" theme (navy with neon blue and purple), now the default; layout unchanged\n• Deeper purple and darker red\n• Bolder icons\n• The info box under DNS hides once DNS are found\n• Speed test resets when you leave its tab and come back\n• DNS no longer causes lag or drops in-game: answers are cached, a slow DNS is raced against the second and a backup, and background pinging is lighter\n• The DNS connect dial now looks like the speed test gauge, with an on/off (⏻) button\n• Gold and magenta removed\n• Detailed manual DNS test: answers, loss, min/median/max time, jitter, game server IP and ping, and quality\n• The game-not-installed message now matches the theme\n• Themes: 3 best colors plus 5 two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
+            "• 管理员模式：快速点击版本号 7 次，输入密码，即可在应用内发布、隐藏或删除广告与快讯\n• 设置按钮下方新增可滑动广告栏，每 4 秒切换，仅应用所有者可添加广告\n• 游戏加速主题采用其图标的精确配色（深蓝、靛蓝、蓝、青）；图标与连接按钮使用同款渐变\n• 新增“游戏加速”主题（深蓝配霓虹蓝紫），设为默认；布局不变\n• 紫色更深，红色更暗\n• 图标更醒目\n• 找到 DNS 后隐藏底部说明框\n• 离开测速页再回来时自动重置\n• 游戏中 DNS 不再造成卡顿或断线：缓存应答，慢 DNS 时同时尝试备用，后台测速更轻\n• DNS 连接表盘改为测速仪表样式，按钮为开关 (⏻) 图标\n• 移除金色和洋红\n• 手动 DNS 详细测试：响应数、丢失、最低/中位/最高时间、抖动、游戏服务器 IP 与延迟及质量\n• “未安装游戏”提示与主题一致\n• 主题：3 种最佳颜色 + 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
         const val WHATS_NEW_OLD = "• بازی جدید: فری فایر (با کاور اصلی)\n• زیر دکمهٔ اتصال وایرگارد و کانفیگ، نمودار زندهٔ پینگ اتصال (هر ۵ ثانیه)\n• کارت شبکه: قدرت سیگنال وای‌فای/آنتن، پینگ مودم و پینگ اینترنت، و اینکه لگ از کجاست\n• اسکن آی‌پی تمیز کلادفلر در تب کانفیگ، با ساخت کانفیگ با همون آی‌پی\n• حالت بازی در تنظیمات: موقع بازی «مزاحم نشوید» روشن می‌شه\n• نوتیفیکیشن فقط وقتی وصلی نشون داده می‌شه\n• کادر «درباره برنامه» در تنظیمات\n• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
@@ -349,7 +349,11 @@ class MainActivity : Activity() {
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
         brand.addView(hdrTitle, LinearLayout.LayoutParams(-2, -2))
         val verName = try { packageManager.getPackageInfo(packageName, 0).versionName ?: "" } catch (_: Throwable) { "" }
-        brand.addView(chip("v$verName · GAMING", R1, 9.5f).apply { letterSpacing = 0.08f; setPadding(dp(8), dp(2), dp(8), dp(2)) }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4); gravity = Gravity.END })
+        var ownTaps = 0; var ownLast = 0L
+        brand.addView(chip("v$verName · GAMING", R1, 9.5f).apply { letterSpacing = 0.08f; setPadding(dp(8), dp(2), dp(8), dp(2))
+            // 12.9: 7 quick taps on the version chip open the owner panel (password protected)
+            setOnClickListener { val now = System.currentTimeMillis(); ownTaps = if (now - ownLast < 1500) ownTaps + 1 else 1; ownLast = now
+                if (ownTaps >= 7) { ownTaps = 0; ownerGate() } } }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(4); gravity = Gravity.END })
         hdr.addView(brand, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(2) })
         root.addView(hdr)
         // 13.0: owner-only ad strip under the header (ads.json in the owner's GitHub repo)
@@ -1615,6 +1619,107 @@ class MainActivity : Activity() {
             val now = java.text.SimpleDateFormat("HH:mm", java.util.Locale.US).format(java.util.Date())
             line(T("بازی: ", "Game: ", "游戏：") + (g?.name ?: "-") + " · " + T("ساعت تست: ", "tested at ", "测试时间：") + now, GREY)
             ui.post { try { manualBusy.remove(ip); manualRes[ip] = sb; redraw() } catch (_: Throwable) {} }
+        }.start()
+    }
+
+    // ===== 12.9: owner panel (stories / ads), password protected =====
+    private fun ownField(hint: String, pw: Boolean = false, ltr: Boolean = false, multi: Boolean = false) = EditText(this).apply {
+        this.hint = hint; setHintTextColor(GREY); setTextColor(FG); textSize = 14f; typeface = fontR ?: font
+        inputType = if (pw) android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            else if (multi) android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            else android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+        if (!multi) isSingleLine = true else { minLines = 2; maxLines = 4 }
+        if (ltr || pw) textDirection = View.TEXT_DIRECTION_LTR
+        background = outline(14); setPadding(dp(12), dp(10), dp(12), dp(10))
+    }
+    private fun ownToast(s: String) { try { UiKit.toastMake(this, s, Toast.LENGTH_LONG).show() } catch (_: Throwable) {} }
+    private fun ownErr(e: String?) = when (e) {
+        "bad" -> T("کلید گیت‌هاب درست نیست", "The GitHub key is wrong", "GitHub 密钥错误")
+        "perm" -> T("این کلید اجازهٔ نوشتن توی مخزن Dns رو نداره", "This key can't write to the Dns repo", "该密钥无权写入 Dns 仓库")
+        else -> T("اینترنت یا گیت‌هاب در دسترس نیست", "No internet or GitHub unreachable", "无法连接网络或 GitHub") }
+
+    private fun ownerGate() {
+        if (Owner.token(this) != null) { ownerPanel(); return }
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        if (!Owner.isSetup(this)) {
+            box.addView(text(T("فقط یک بار: کلید گیت‌هاب (با اجازهٔ نوشتن روی مخزن Dns) و یه رمز برای خودت. از این به بعد فقط رمز می‌خواد.",
+                "One time only: a GitHub key (with write access to the Dns repo) and a password of your own. After this, only the password.",
+                "仅需一次：GitHub 密钥（需有 Dns 仓库写权限）和你自己的密码。之后只需密码。"), 12.5f, GREY))
+            val tok = ownField(T("کلید گیت‌هاب", "GitHub key", "GitHub 密钥"), pw = true)
+            val p1 = ownField(T("رمز مدیر", "Owner password", "管理员密码"), pw = true)
+            val p2 = ownField(T("تکرار رمز", "Repeat password", "重复密码"), pw = true)
+            listOf(tok, p1, p2).forEach { box.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) }) }
+            UiKit.themedDialog(this, T("حالت مدیر", "Owner mode", "管理员模式"), null, "lock", T("ثبت", "Save", "保存"), {
+                val t = tok.text.toString().trim(); val a = p1.text.toString(); val b = p2.text.toString()
+                when {
+                    t.isEmpty() -> ownToast(T("کلید گیت‌هاب رو وارد کن", "Enter the GitHub key", "请输入 GitHub 密钥"))
+                    a.length < 4 -> ownToast(T("رمز حداقل ۴ حرف باشه", "Password needs at least 4 characters", "密码至少 4 位"))
+                    a != b -> ownToast(T("رمزها یکی نیستن", "Passwords don't match", "两次密码不一致"))
+                    else -> Thread { val e = Owner.setup(this, t, a); ui.post { if (e == null) ownerPanel() else ownToast(ownErr(e)) } }.start()
+                } }, T("بستن", "Close", "关闭"), null, content = box)
+        } else {
+            val pw = ownField(T("رمز مدیر", "Owner password", "管理员密码"), pw = true)
+            box.addView(pw, LinearLayout.LayoutParams(-1, -2))
+            UiKit.themedDialog(this, T("حالت مدیر", "Owner mode", "管理员模式"), null, "lock", T("ورود", "Enter", "进入"), {
+                val v = pw.text.toString()
+                Thread { val ok = Owner.unlock(this, v); ui.post { if (ok) ownerPanel() else ownToast(T("رمز اشتباهه", "Wrong password", "密码错误")) } }.start()
+            }, T("بستن", "Close", "关闭"), null, content = box)
+        }
+    }
+
+    private fun ownerPanel() {
+        var h: UiKit.Handle? = null
+        val wait = UiKit.themedDialog(this, T("حالت مدیر", "Owner mode", "管理员模式"), T("در حال خوندن تبلیغ‌ها…", "Loading ads…", "正在读取广告…"), "lock", progress = true)
+        Thread {
+            val r = Owner.load(this)
+            ui.post {
+                wait?.dismiss()
+                if (r == null) { ownToast(ownErr("net")); return@post }
+                val ads = r.first; val sha = r.second
+                val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+                fun publish(arr: org.json.JSONArray, done: String) {
+                    val w = UiKit.themedDialog(this, T("انتشار", "Publishing", "发布中"), T("صبر کن…", "Please wait…", "请稍候…"), "upload", progress = true)
+                    Thread { val ok = Owner.save(this, arr, sha); ui.post { w?.dismiss(); h?.dismiss()
+                        if (ok) { ownToast(done); recreate() } else ownToast(T("انتشار نشد؛ دوباره امتحان کن", "Couldn't publish; try again", "发布失败，请重试")) } }.start()
+                }
+                box.addView(cardTitle("image", T("تبلیغ‌ها و استوری‌های فعلی", "Current ads and stories", "当前广告与快讯")))
+                if (ads.length() == 0) list.addView(text(T("هنوز چیزی نیست", "Nothing yet", "暂无"), 13f, GREY))
+                for (i in 0 until ads.length()) { val o = ads.optJSONObject(i) ?: continue
+                    val row = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = outline(14); setPadding(dp(12), dp(8), dp(6), dp(8)) }
+                    val off = o.optBoolean("off", false)
+                    row.addView(text((o.optString("title").ifBlank { o.optString("text").ifBlank { T("(عکس)", "(image)", "(图片)") } }) + if (off) T(" · مخفی", " · hidden", " · 已隐藏") else "", 13.5f, if (off) GREY else FG).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END }, LinearLayout.LayoutParams(0, -2, 1f))
+                    row.addView(btn(if (off) T("نمایش", "Show", "显示") else T("مخفی", "Hide", "隐藏")) {
+                        val arr = org.json.JSONArray(ads.toString()); arr.optJSONObject(i)?.put("off", !off); publish(arr, T("ذخیره شد", "Saved", "已保存")) }.apply { textSize = 12f; background = raisedBg(10); setTextColor(FG) },
+                        LinearLayout.LayoutParams(-2, dp(34)).apply { marginStart = dp(6) })
+                    row.addView(btn(T("حذف", "Delete", "删除")) {
+                        val arr = org.json.JSONArray(); for (k in 0 until ads.length()) if (k != i) arr.put(ads.opt(k)); publish(arr, T("حذف شد", "Deleted", "已删除")) }.apply { textSize = 12f; background = raisedBg(10); setTextColor(BAD) },
+                        LinearLayout.LayoutParams(-2, dp(34)).apply { marginStart = dp(6) })
+                    list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
+                }
+                box.addView(list)
+                box.addView(cardTitle("upload", T("تبلیغ یا استوری جدید", "New ad or story", "新广告或快讯")).apply { setPadding(0, dp(18), 0, 0) })
+                val ti = ownField(T("عنوان", "Title", "标题"))
+                val tx = ownField(T("متن کوتاه", "Short text", "简短文字"), multi = true)
+                val im = ownField(T("آدرس عکس (اختیاری، با https)", "Image address (optional, https)", "图片地址（可选，https）"), ltr = true)
+                val ln = ownField(T("لینک (اختیاری، با https)", "Link (optional, https)", "链接（可选，https）"), ltr = true)
+                listOf(ti, tx, im, ln).forEach { box.addView(it, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }) }
+                box.addView(btn(T("انتشار برای همه", "Publish to everyone", "发布给所有人")) {
+                    val t = ti.text.toString().trim(); val x = tx.text.toString().trim(); val i2 = im.text.toString().trim(); val l = ln.text.toString().trim()
+                    when {
+                        t.isEmpty() && x.isEmpty() && i2.isEmpty() -> ownToast(T("حداقل عنوان، متن یا عکس لازمه", "Add a title, text or image", "至少填写标题、文字或图片"))
+                        (i2.isNotEmpty() && !i2.startsWith("https://")) || (l.isNotEmpty() && !l.startsWith("http")) -> ownToast(T("آدرس‌ها باید با https شروع بشن", "Addresses must start with https", "地址需以 https 开头"))
+                        else -> { val arr = org.json.JSONArray()
+                            arr.put(org.json.JSONObject().apply { if (t.isNotEmpty()) put("title", t); if (x.isNotEmpty()) put("text", x); if (i2.isNotEmpty()) put("image", i2); if (l.isNotEmpty()) put("link", l) })
+                            for (k in 0 until ads.length()) arr.put(ads.opt(k))
+                            publish(arr, T("منتشر شد؛ برای بقیه دفعهٔ بعد که برنامه رو باز کنن نشون داده می‌شه", "Published; others see it next time they open the app", "已发布；其他人下次打开应用时可见")) }
+                    } }.apply { background = accent(14); setTextColor(ON_ACC) }, LinearLayout.LayoutParams(-1, dp(48)).apply { topMargin = dp(12) })
+                box.addView(btn(T("پاک کردن رمز و کلید از این گوشی", "Remove password and key from this phone", "从此手机移除密码和密钥")) {
+                    Owner.reset(this); h?.dismiss(); ownToast(T("پاک شد", "Removed", "已移除")) }.apply { textSize = 12f; background = raisedBg(12); setTextColor(GREY) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(10) })
+                val sc = ScrollView(this).apply { addView(box) }
+                sc.layoutParams = android.view.ViewGroup.LayoutParams(-1, (resources.displayMetrics.heightPixels * 0.6f).toInt())
+                h = UiKit.themedDialog(this, T("حالت مدیر", "Owner mode", "管理员模式"), null, "lock", T("قفل و بستن", "Lock and close", "锁定并关闭"), { Owner.lock() }, content = sc, onDismiss = { Owner.lock() })
+            }
         }.start()
     }
 
