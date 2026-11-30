@@ -254,9 +254,9 @@ class MainActivity : Activity() {
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
         val WHATS_NEW: String get() = T(
-            "• رفع بسته شدن برنامه موقع انتشار تبلیغ\n• هر بخش تبلیغ مستقله: فقط عکس، فقط لینک، فقط متن یا هر ترکیبی منتشر می‌شه\n• رفع خطای «انتشار نشد» بعد از آپلود عکس یا ویدیو\n• تو پنل مدیر روی هر تبلیغ بزن تا جزئیاتش باز بشه و ویرایشش کنی\n• تبلیغ با عکس یا ویدیو از گالری، هر کدوم با لینک خودش\n• حالت مدیر: ۷ بار پشت هم روی شمارهٔ نسخه بزن و با رمزت از خود برنامه تبلیغ و استوری بذار، مخفی یا حذف کن\n• نوار تبلیغات کشویی زیر دکمهٔ تنظیمات که هر ۴ ثانیه عوض می‌شه و فقط صاحب برنامه می‌تونه تبلیغ اضافه کنه\n• تم گیم بوستر با رنگ‌های دقیق آیکونش (سرمه‌ای، نیلی، آبی، فیروزه‌ای)؛ آیکون‌ها و دکمهٔ اتصال هم گرادیان همون رنگ‌ها رو گرفتن\n• تم جدید «گیم بوستر» (سرمه‌ای با آبی و بنفش نئونی) و پیش‌فرض شد؛ شکل برنامه همونه\n• بنفش پررنگ‌تر و قرمز تیره‌تر شد\n• آیکون‌ها برجسته‌تر شدن\n• بعد از پیدا شدن DNS، کادر توضیح پایین DNS حذف می‌شه\n• تست سرعت وقتی از تبش بیرون بری و برگردی، به حالت عادی برمی‌گرده\n• دیگه موقع بازی DNS باعث لگ و قطعی نمی‌شه: جواب‌ها کش می‌شن، اگه DNS دیر جواب بده DNS دوم و پشتیبان همزمان امتحان می‌شن، و پینگ پس‌زمینه سبک‌تر شده\n• دایرهٔ اتصال DNS حالا شبیه عقربه‌شمار تست سرعته و دکمه‌اش علامت روشن/خاموش (⏻) داره\n• رنگ‌های طلایی و سرخابی حذف شدن\n• تست DNS دستی با جزئیات کامل: تعداد پاسخ، افت، کمترین/میانه/بیشترین زمان، نوسان، آی‌پی و پینگ سرور بازی و کیفیت\n• پیام «بازی نصب نیست» هم‌رنگ تم شد\n• پوسته‌ها: ۳ رنگ برتر + ۵ تم ترکیبی (غروب، اقیانوس، نئون، کهکشان، آتش)\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
-            "• Fixed a crash when publishing an ad\n• Each ad field is independent: photo only, link only, text only or any mix can be published\n• Fixed the \"couldn't publish\" error after uploading a photo or video\n• In owner mode, tap any ad to open its details and edit it\n• Ads with a photo or video from your gallery, each with its own link\n• Owner mode: tap the version 7 times quickly, enter your password, and post, hide or delete ads and stories from inside the app\n• A swipeable ad strip under the settings button that changes every 4 seconds; only the app owner can add ads\n• Game Booster theme now uses the exact colors of its icon (navy, indigo, blue, cyan); icons and the connect button use the same gradient\n• New \"Game Booster\" theme (navy with neon blue and purple), now the default; layout unchanged\n• Deeper purple and darker red\n• Bolder icons\n• The info box under DNS hides once DNS are found\n• Speed test resets when you leave its tab and come back\n• DNS no longer causes lag or drops in-game: answers are cached, a slow DNS is raced against the second and a backup, and background pinging is lighter\n• The DNS connect dial now looks like the speed test gauge, with an on/off (⏻) button\n• Gold and magenta removed\n• Detailed manual DNS test: answers, loss, min/median/max time, jitter, game server IP and ping, and quality\n• The game-not-installed message now matches the theme\n• Themes: 3 best colors plus 5 two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
-            "• 修复发布广告时闪退的问题\n• 广告各项相互独立：仅图片、仅链接、仅文字或任意组合均可发布\n• 修复上传图片或视频后\"发布失败\"的问题\n• 在管理员模式中点按任一广告即可查看详情并编辑\n• 可从相册选择图片或视频作为广告，每条有自己的链接\n• 管理员模式：快速点击版本号 7 次，输入密码，即可在应用内发布、隐藏或删除广告与快讯\n• 设置按钮下方新增可滑动广告栏，每 4 秒切换，仅应用所有者可添加广告\n• 游戏加速主题采用其图标的精确配色（深蓝、靛蓝、蓝、青）；图标与连接按钮使用同款渐变\n• 新增“游戏加速”主题（深蓝配霓虹蓝紫），设为默认；布局不变\n• 紫色更深，红色更暗\n• 图标更醒目\n• 找到 DNS 后隐藏底部说明框\n• 离开测速页再回来时自动重置\n• 游戏中 DNS 不再造成卡顿或断线：缓存应答，慢 DNS 时同时尝试备用，后台测速更轻\n• DNS 连接表盘改为测速仪表样式，按钮为开关 (⏻) 图标\n• 移除金色和洋红\n• 手动 DNS 详细测试：响应数、丢失、最低/中位/最高时间、抖动、游戏服务器 IP 与延迟及质量\n• “未安装游戏”提示与主题一致\n• 主题：3 种最佳颜色 + 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
+            "• دکمهٔ کانال تلگرام توی تنظیمات\n• رفع بسته شدن برنامه موقع انتشار تبلیغ\n• گوشه‌های کادرها کم‌انحناتر شد\n• تم غروب حذف شد\n• هر بخش تبلیغ مستقله: فقط عکس، فقط لینک، فقط متن یا هر ترکیبی منتشر می‌شه\n• رفع خطای «انتشار نشد» بعد از آپلود عکس یا ویدیو\n• تو پنل مدیر روی هر تبلیغ بزن تا جزئیاتش باز بشه و ویرایشش کنی\n• تبلیغ با عکس یا ویدیو از گالری، هر کدوم با لینک خودش\n• حالت مدیر: ۷ بار پشت هم روی شمارهٔ نسخه بزن و با رمزت از خود برنامه تبلیغ و استوری بذار، مخفی یا حذف کن\n• نوار تبلیغات کشویی زیر دکمهٔ تنظیمات که هر ۴ ثانیه عوض می‌شه و فقط صاحب برنامه می‌تونه تبلیغ اضافه کنه\n• تم گیم بوستر با رنگ‌های دقیق آیکونش (سرمه‌ای، نیلی، آبی، فیروزه‌ای)؛ آیکون‌ها و دکمهٔ اتصال هم گرادیان همون رنگ‌ها رو گرفتن\n• تم جدید «گیم بوستر» (سرمه‌ای با آبی و بنفش نئونی) و پیش‌فرض شد؛ شکل برنامه همونه\n• بنفش پررنگ‌تر و قرمز تیره‌تر شد\n• آیکون‌ها برجسته‌تر شدن\n• بعد از پیدا شدن DNS، کادر توضیح پایین DNS حذف می‌شه\n• تست سرعت وقتی از تبش بیرون بری و برگردی، به حالت عادی برمی‌گرده\n• دیگه موقع بازی DNS باعث لگ و قطعی نمی‌شه: جواب‌ها کش می‌شن، اگه DNS دیر جواب بده DNS دوم و پشتیبان همزمان امتحان می‌شن، و پینگ پس‌زمینه سبک‌تر شده\n• دایرهٔ اتصال DNS حالا شبیه عقربه‌شمار تست سرعته و دکمه‌اش علامت روشن/خاموش (⏻) داره\n• رنگ‌های طلایی و سرخابی حذف شدن\n• تست DNS دستی با جزئیات کامل: تعداد پاسخ، افت، کمترین/میانه/بیشترین زمان، نوسان، آی‌پی و پینگ سرور بازی و کیفیت\n• پیام «بازی نصب نیست» هم‌رنگ تم شد\n• پوسته‌ها: ۳ رنگ برتر + ۵ تم ترکیبی (غروب، اقیانوس، نئون، کهکشان، آتش)\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
+            "• Telegram channel button in Settings\n• Fixed a crash when publishing an ad\n• Less rounded corners on cards\n• Sunset theme removed\n• Each ad field is independent: photo only, link only, text only or any mix can be published\n• Fixed the \"couldn't publish\" error after uploading a photo or video\n• In owner mode, tap any ad to open its details and edit it\n• Ads with a photo or video from your gallery, each with its own link\n• Owner mode: tap the version 7 times quickly, enter your password, and post, hide or delete ads and stories from inside the app\n• A swipeable ad strip under the settings button that changes every 4 seconds; only the app owner can add ads\n• Game Booster theme now uses the exact colors of its icon (navy, indigo, blue, cyan); icons and the connect button use the same gradient\n• New \"Game Booster\" theme (navy with neon blue and purple), now the default; layout unchanged\n• Deeper purple and darker red\n• Bolder icons\n• The info box under DNS hides once DNS are found\n• Speed test resets when you leave its tab and come back\n• DNS no longer causes lag or drops in-game: answers are cached, a slow DNS is raced against the second and a backup, and background pinging is lighter\n• The DNS connect dial now looks like the speed test gauge, with an on/off (⏻) button\n• Gold and magenta removed\n• Detailed manual DNS test: answers, loss, min/median/max time, jitter, game server IP and ping, and quality\n• The game-not-installed message now matches the theme\n• Themes: 3 best colors plus 5 two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
+            "• 设置中新增 Telegram 频道按钮\n• 修复发布广告时闪退的问题\n• 卡片圆角更小\n• 移除日落主题\n• 广告各项相互独立：仅图片、仅链接、仅文字或任意组合均可发布\n• 修复上传图片或视频后\"发布失败\"的问题\n• 在管理员模式中点按任一广告即可查看详情并编辑\n• 可从相册选择图片或视频作为广告，每条有自己的链接\n• 管理员模式：快速点击版本号 7 次，输入密码，即可在应用内发布、隐藏或删除广告与快讯\n• 设置按钮下方新增可滑动广告栏，每 4 秒切换，仅应用所有者可添加广告\n• 游戏加速主题采用其图标的精确配色（深蓝、靛蓝、蓝、青）；图标与连接按钮使用同款渐变\n• 新增“游戏加速”主题（深蓝配霓虹蓝紫），设为默认；布局不变\n• 紫色更深，红色更暗\n• 图标更醒目\n• 找到 DNS 后隐藏底部说明框\n• 离开测速页再回来时自动重置\n• 游戏中 DNS 不再造成卡顿或断线：缓存应答，慢 DNS 时同时尝试备用，后台测速更轻\n• DNS 连接表盘改为测速仪表样式，按钮为开关 (⏻) 图标\n• 移除金色和洋红\n• 手动 DNS 详细测试：响应数、丢失、最低/中位/最高时间、抖动、游戏服务器 IP 与延迟及质量\n• “未安装游戏”提示与主题一致\n• 主题：3 种最佳颜色 + 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
         const val WHATS_NEW_OLD = "• بازی جدید: فری فایر (با کاور اصلی)\n• زیر دکمهٔ اتصال وایرگارد و کانفیگ، نمودار زندهٔ پینگ اتصال (هر ۵ ثانیه)\n• کارت شبکه: قدرت سیگنال وای‌فای/آنتن، پینگ مودم و پینگ اینترنت، و اینکه لگ از کجاست\n• اسکن آی‌پی تمیز کلادفلر در تب کانفیگ، با ساخت کانفیگ با همون آی‌پی\n• حالت بازی در تنظیمات: موقع بازی «مزاحم نشوید» روشن می‌شه\n• نوتیفیکیشن فقط وقتی وصلی نشون داده می‌شه\n• کادر «درباره برنامه» در تنظیمات\n• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
@@ -361,7 +361,7 @@ class MainActivity : Activity() {
         root.addView(text(T("پیدا کردن قوی‌ترین DNS برای بازی · فقط IPv4", "Find the strongest DNS for gaming · IPv4 only", "为游戏寻找最强 DNS · 仅 IPv4"), 12f, GREY).apply { setPadding(dp(2), dp(10), dp(2), 0) })
         // segmented pill tab bar with a sliding accent indicator
         val tabBar = android.widget.FrameLayout(this).apply { layoutDirection = View.LAYOUT_DIRECTION_LTR; setPadding(dp(5), dp(5), dp(5), dp(5)); elevation = dp(2).toFloat()
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CH, CG2)).apply { cornerRadius = dp(26).toFloat(); setStroke(dp(1), al(R1, if (DARK) 55 else 70)) } }
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CH, CG2)).apply { cornerRadius = dp(14).toFloat(); setStroke(dp(1), al(R1, if (DARK) 55 else 70)) } }
         val tabInd = View(this).apply { background = accent(22).apply { setStroke(dp(1), al(AC_S, 160)) } }
         tabBar.addView(tabInd, android.widget.FrameLayout.LayoutParams(0, -1, Gravity.LEFT or Gravity.TOP))
         val tabRow = LinearLayout(this).apply { layoutDirection = if (LANG == 0) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR }
@@ -394,7 +394,7 @@ class MainActivity : Activity() {
             val cardV = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(8), dp(10), dp(8), dp(10)); minimumHeight = dp(128) }
             val fr = android.widget.FrameLayout(this).apply { clipChildren = false; clipToPadding = false }
             val cover = ImageView(this).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
-                background = GradientDrawable().apply { setColor(CH); cornerRadius = dp(18).toFloat() } }
+                background = GradientDrawable().apply { setColor(CH); cornerRadius = dp(10).toFloat() } }
             try { cover.setImageBitmap(android.graphics.BitmapFactory.decodeStream(assets.open("games/$i.png"))) } catch (_: Exception) {}
             fr.addView(cover, android.widget.FrameLayout.LayoutParams(dp(62), dp(62), Gravity.CENTER))
             val tick = badge("check", 22, ON_ACC, GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1)).apply { shape = GradientDrawable.OVAL; setStroke(dp(2), CARD) }).apply { elevation = dp(4).toFloat() }
@@ -446,7 +446,7 @@ class MainActivity : Activity() {
         root.addView(stCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
         setGo(false)
         spark = Sparkline(this).apply { line = R1; bad = BAD; label = GREY; visibility = View.GONE
-            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), al(R1, 60)) }; setPadding(dp(10), dp(8), dp(10), dp(8)) }
+            background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(10).toFloat(); setStroke(dp(1), al(R1, 60)) }; setPadding(dp(10), dp(8), dp(10), dp(8)) }
         root.addView(spark, LinearLayout.LayoutParams(-1, dp(80)).apply { topMargin = dp(10) })
         status = text("", 12.5f, GREY).apply { setPadding(dp(4), dp(14), dp(4), dp(8)); setLineSpacing(0f, 1.25f) }
         root.addView(status)
@@ -606,7 +606,7 @@ class MainActivity : Activity() {
         maxLines = 2; setPadding(dp(10), 0, dp(10), 0); glow(this)
         setOnTouchListener { v, e -> when (e.action) { android.view.MotionEvent.ACTION_DOWN -> { v.elevation = dp(1).toFloat(); v.animate().scaleX(.96f).scaleY(.96f).setDuration(90).start() }
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> { v.elevation = dp(3).toFloat(); v.animate().scaleX(1f).scaleY(1f).setDuration(160).start() } }; false }
-        try { if (android.os.Build.VERSION.SDK_INT >= 23) foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(al(R1, 60)), null, GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(20).toFloat() }) } catch (_: Throwable) {}
+        try { if (android.os.Build.VERSION.SDK_INT >= 23) foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(al(R1, 60)), null, GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(11).toFloat() }) } catch (_: Throwable) {}
         setOnClickListener { click() } }
 
     private val testing = HashSet<Boolean>()
@@ -662,11 +662,11 @@ class MainActivity : Activity() {
             val cnt = Profiles.all(this).count { (it.kind == "WireGuard") == wg }
             pill.text = ico(if (ready) "check" else if (on) "bolt" else "power", if (ready) T("وصل", "Connected", "已连接") else if (on) T("در حال اتصال…", "Connecting…", "连接中…") else T("وصل نیستی", "Not connected", "未连接"), if (ready || on) ON_ACC else GREY, 12f)
             pill.setTextColor(if (ready || on) ON_ACC else GREY)
-            pill.background = if (ready) GradientDrawable().apply { setColor(GOOD); cornerRadius = dp(20).toFloat() } else if (on) accent(20) else GradientDrawable().apply { setColor(CH); cornerRadius = dp(20).toFloat(); setStroke(dp(1), al(GREY, 90)) }
+            pill.background = if (ready) GradientDrawable().apply { setColor(GOOD); cornerRadius = dp(11).toFloat() } else if (on) accent(20) else GradientDrawable().apply { setColor(CH); cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(GREY, 90)) }
             heroBadges[wg]?.let { bd -> bd.setImageDrawable(IconDrawable(if (wg) "lock" else "shield", if (ready) Color.WHITE else if (on) ON_ACC else R1))
-                bd.background = if (ready) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(lighten(GOOD), GOOD, darken(GOOD))).apply { cornerRadius = dp(20).toFloat() }
-                    else if (on) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(20).toFloat() }
-                    else GradientDrawable().apply { setColor(al(R1, 30)); cornerRadius = dp(20).toFloat(); setStroke(dp(1), al(R1, 110)) }
+                bd.background = if (ready) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(lighten(GOOD), GOOD, darken(GOOD))).apply { cornerRadius = dp(11).toFloat() }
+                    else if (on) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(11).toFloat() }
+                    else GradientDrawable().apply { setColor(al(R1, 30)); cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(R1, 110)) }
                 glow(bd, if (ready) GOOD else R1) }
             name.text = if (on) (ProxyVpnService.active ?: "") else sel?.name ?: T("سروری انتخاب نشده", "No server selected", "未选择服务器")
             val pg = (if (on) Profiles.all(this).firstOrNull { it.name == ProxyVpnService.active } else sel)?.let { pingOf[it.config] }
@@ -676,7 +676,7 @@ class MainActivity : Activity() {
 
     private var wgChart: Sparkline? = null; private var cfgChart: Sparkline? = null
     private fun proxyChart() = Sparkline(this).apply { line = R1; bad = BAD; label = GREY; visibility = View.GONE; src = { ProxyVpnService.historySnapshot() }
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), al(R1, 60)) }; setPadding(dp(10), dp(8), dp(10), dp(8)) }
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(10).toFloat(); setStroke(dp(1), al(R1, 60)) }; setPadding(dp(10), dp(8), dp(10), dp(8)) }
 
     private fun vpnCards(): List<View> {
         val w = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(4), 0, dp(4), dp(12)) }
@@ -787,14 +787,14 @@ class MainActivity : Activity() {
             val dead = pingOf[p.config]?.let { it == -1L } == true
             val r = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(12), dp(8), dp(12))
                 background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, if (dead) intArrayOf(Color.argb(if (DARK) 70 else 40, 255, 40, 40), Color.argb(if (DARK) 40 else 20, 255, 40, 40)) else if (on || sel) intArrayOf(al(R1, if (DARK) 40 else 26), CG2) else intArrayOf(CG1, CG2)).apply {
-                    cornerRadius = dp(18).toFloat(); setStroke(dp(if (on || sel || dead) 2 else 1), if (dead) BAD else if (on) R1 else if (sel) al(R1, 170) else al(R1, if (DARK) 40 else 55)) }
+                    cornerRadius = dp(10).toFloat(); setStroke(dp(if (on || sel || dead) 2 else 1), if (dead) BAD else if (on) R1 else if (sel) al(R1, 170) else al(R1, if (DARK) 40 else 55)) }
                 elevation = if (on || sel) dp(4).toFloat() else dp(1).toFloat(); glow(this)
                 setOnClickListener { select(p); drawProfiles() } }
             fx(r, 18, scale = false)
             val pg0 = pingOf[p.config]
             val pcol0 = if (pg0 != null && pg0 >= 0) pingColor(pg0) else if (pg0 == -1L) BAD else GREY
             r.addView(text(if (pg0 != null && pg0 >= 0) "$pg0" else if (pg0 == -2L) "…" else if (pg0 == -1L) "✕" else "—", 13f, pcol0, true).apply { gravity = Gravity.CENTER; includeFontPadding = false
-                background = GradientDrawable().apply { cornerRadius = dp(14).toFloat(); setColor(al(pcol0, if (DARK) 40 else 30)); setStroke(dp(1), al(pcol0, 150)) } },
+                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(al(pcol0, if (DARK) 40 else 30)); setStroke(dp(1), al(pcol0, 150)) } },
                 LinearLayout.LayoutParams(dp(44), dp(44)).apply { marginEnd = dp(12) })
             val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
             col.addView(text(p.name, 14f, if (dead) BAD else 0, true).apply { maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
@@ -837,7 +837,7 @@ class MainActivity : Activity() {
 
     private fun paintOrbChip(t: String, col: Int, k: String) {
         orbChip?.let { c -> c.text = ico(k, t, col, 11.5f); c.setTextColor(col)
-            c.background = GradientDrawable().apply { setColor(al(col, if (DARK) 38 else 30)); cornerRadius = dp(20).toFloat(); setStroke(dp(1), al(col, 120)) } }
+            c.background = GradientDrawable().apply { setColor(al(col, if (DARK) 38 else 30)); cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(col, 120)) } }
     }
     private fun paintOrbStatus() {
         val o = orbStatus ?: return
@@ -975,11 +975,11 @@ class MainActivity : Activity() {
             val card = sBox()
             card.addView(cardTitle(icon, title))
             // segmented control: a rounded track with the picked option as an accent pill
-            val row = LinearLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)); background = GradientDrawable().apply { setColor(al(GREY, if (DARK) 34 else 26)); cornerRadius = dp(24).toFloat() } }
+            val row = LinearLayout(this).apply { setPadding(dp(4), dp(4), dp(4), dp(4)); background = GradientDrawable().apply { setColor(al(GREY, if (DARK) 34 else 26)); cornerRadius = dp(13).toFloat() } }
             val bs = ArrayList<TextView>()
             fun paintG() = bs.forEachIndexed { i, t ->
-                t.background = if (i == cur) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(20).toFloat() }
-                    else GradientDrawable().apply { setColor(Color.TRANSPARENT); cornerRadius = dp(20).toFloat() }
+                t.background = if (i == cur) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(11).toFloat() }
+                    else GradientDrawable().apply { setColor(Color.TRANSPARENT); cornerRadius = dp(11).toFloat() }
                 t.setTextColor(if (i == cur) ON_ACC else FG); t.elevation = if (i == cur) dp(4).toFloat() else 0f; glow(t)
             }
             opts.forEachIndexed { i, o ->
@@ -1068,6 +1068,14 @@ class MainActivity : Activity() {
             background = accent(24); setTextColor(ON_ACC); textSize = 14f; elevation = dp(8).toFloat() },
             LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(2) })
         box.addView(ucard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
+        // ---- telegram channel ----
+        val tgCard = sBox()
+        tgCard.addView(cardTitle("info", T("کانال تلگرام", "Telegram channel", "Telegram 频道")))
+        tgCard.addView(uChip(ico("info", T("کانال تلگرام", "Telegram channel", "Telegram 频道"), ON_ACC, 14f)) {
+            try { startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://t.me/DNS_parsa"))) } catch (_: Throwable) { UiKit.toastMake(this, "t.me/DNS_parsa", Toast.LENGTH_LONG).show() } }.apply {
+            background = accent(24); setTextColor(ON_ACC); textSize = 14f; elevation = dp(8).toFloat() },
+            LinearLayout.LayoutParams(-1, dp(48)).apply { bottomMargin = dp(2) })
+        box.addView(tgCard, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
         // ---- about ----
         val acard = sBox()
         acard.addView(cardTitle("info", T("درباره برنامه", "About", "关于")))
@@ -1080,9 +1088,9 @@ class MainActivity : Activity() {
             "DNS 为游戏寻找延迟最低的 DNS，支持 WireGuard 和配置连接，并可测试网速。\n\n" +
                 "版本：$cur ($vc)\n游戏：${GAMES.size}\n主题：${Theme.VISIBLE.size} 种\n语言：فارسی、English、中文\nAndroid 6.0 及以上\n\n所有测试都在手机上完成，应用不收集任何个人信息。\n\n开发者：帕尔萨·马苏迪 (Parsa Masoudi)")
         val logo = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(12), dp(12), dp(12)); layoutDirection = View.LAYOUT_DIRECTION_LTR
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(al(R1, if (DARK) 60 else 40), al(R1, 8))).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), al(R1, 120)) } }
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(al(R1, if (DARK) 60 else 40), al(R1, 8))).apply { cornerRadius = dp(10).toFloat(); setStroke(dp(1), al(R1, 120)) } }
         logo.addView(text("DNS", 15f, ON_ACC).apply { typeface = UiKit.display(this@MainActivity); gravity = Gravity.CENTER; includeFontPadding = false; letterSpacing = 0.05f
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(16).toFloat() }; elevation = dp(6).toFloat(); glow(this) }, LinearLayout.LayoutParams(dp(56), dp(56)))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(9).toFloat() }; elevation = dp(6).toFloat(); glow(this) }, LinearLayout.LayoutParams(dp(56), dp(56)))
         val lcol = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(12), 0, 0, 0) }
         lcol.addView(text("DNS", 20f, FG).apply { typeface = UiKit.display(this@MainActivity); letterSpacing = 0.12f; includeFontPadding = false })
         lcol.addView(text("v$cur · build $vc", 12f, GREY, true).apply { setPadding(0, dp(4), 0, 0) })
@@ -1098,7 +1106,7 @@ class MainActivity : Activity() {
 
     /** Settings section card. */
     private fun sBox(): LinearLayout = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), dp(14), dp(14), dp(14))
-        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(1), al(R1, if (DARK) 50 else 65)) } }
+        background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(R1, if (DARK) 50 else 65)) } }
     private fun sCard(kind: String, title: String): LinearLayout = sBox().apply {
         addView(cardTitle(kind, title)) }
 
@@ -1168,7 +1176,7 @@ class MainActivity : Activity() {
         spTiles.clear(); spVals.clear(); spSubs.clear()
         defs.forEachIndexed { i, (ic, lab, u) ->
             val t = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(4), dp(10), dp(4), dp(10))
-                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), al(R1, if (DARK) 46 else 60)) } }
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(10).toFloat(); setStroke(dp(1), al(R1, if (DARK) 46 else 60)) } }
             t.addView(text(ico(ic, lab, R1, 12f), 12f, GREY).apply { gravity = Gravity.CENTER; maxLines = 1 })
             val v = text("—", 24f, FG, true).apply { gravity = Gravity.CENTER; maxLines = 1; setPadding(0, dp(2), 0, 0); setShadowLayer(dp(8).toFloat(), 0f, 0f, Color.argb(140, Color.red(R1), Color.green(R1), Color.blue(R1))) }
             t.addView(v)
@@ -1309,7 +1317,7 @@ class MainActivity : Activity() {
             else -> Triple(T("ضعیف", "Poor", "较差"), BAD,
                 T("پینگ یا نوسان بالاست؛ یه DNS یا سرور دیگه رو امتحان کن.", "High ping or jitter; try another DNS or server.", "延迟或抖动较高，请尝试其他 DNS 或服务器。"))
         }
-        r.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.argb(if (DARK) 60 else 30, Color.red(col), Color.green(col), Color.blue(col)), CARD)).apply { cornerRadius = dp(20).toFloat(); setStroke(dp(2), col) }
+        r.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(Color.argb(if (DARK) 60 else 30, Color.red(col), Color.green(col), Color.blue(col)), CARD)).apply { cornerRadius = dp(11).toFloat(); setStroke(dp(2), col) }
         r.elevation = dp(4).toFloat(); glow(r, col)
         r.addView(text(T("نتیجه", "Result", "结果"), 12f, GREY).apply { gravity = Gravity.CENTER })
         r.addView(text(grade, 24f, col).apply { gravity = Gravity.CENTER; setShadowLayer(dp(10).toFloat(), 0f, 0f, col) })
@@ -1446,13 +1454,13 @@ class MainActivity : Activity() {
     }
 
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
-    private fun round(c: Int, r: Int) = GradientDrawable().apply { setColor(c); cornerRadius = dp(r).toFloat() }
+    private fun round(c: Int, r: Int) = GradientDrawable().apply { setColor(c); cornerRadius = dp(if (r >= 12) maxOf(8, r * 11 / 20) else r).toFloat() }
     // ===== 12.0 design system: glass surfaces, pills, glows (all from the theme palette) =====
     private fun al(c: Int, a: Int) = Color.argb(a.coerceIn(0, 255), Color.red(c), Color.green(c), Color.blue(c))
     /** Inner surface (inputs, rows, chips): soft fill + hairline accent border. */
     private fun outline(r: Int = 14) = GradientDrawable().apply { setColor(CH); cornerRadius = dp(r).toFloat(); setStroke(dp(1), al(R1, if (DARK) 46 else 60)) }
     /** Accent gradient; small radii are promoted to pills. */
-    private fun accent(r: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(maxOf(r, 22)).toFloat() }
+    private fun accent(r: Int) = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(maxOf(8, r * 11 / 20, 12)).toFloat() }
     /** Glass card: vertical gradient body, accent hairline and a light sheen across the top. */
     private fun card(r: Int = 22): android.graphics.drawable.Drawable {
         val body = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(r).toFloat(); setStroke(dp(1), al(R1, if (DARK) 60 else 70)) }
@@ -1487,7 +1495,7 @@ class MainActivity : Activity() {
     }
     /** Colored pill chip (status, quality). */
     private fun chip(t: CharSequence, col: Int, size: Float = 11f) = text(t, size, col, true).apply { gravity = Gravity.CENTER; maxLines = 1; includeFontPadding = false
-        setPadding(dp(10), dp(4), dp(10), dp(4)); background = GradientDrawable().apply { setColor(al(col, if (DARK) 38 else 30)); cornerRadius = dp(20).toFloat(); setStroke(dp(1), al(col, 110)) } }
+        setPadding(dp(10), dp(4), dp(10), dp(4)); background = GradientDrawable().apply { setColor(al(col, if (DARK) 38 else 30)); cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(col, 110)) } }
     /** Section header: icon badge, title and a fading rule. */
     private fun sectionHead(k: String, t: String, top: Int = 18): View = LinearLayout(this).apply {
         gravity = Gravity.CENTER_VERTICAL; setPadding(dp(2), dp(top), dp(2), dp(8))
@@ -1504,7 +1512,7 @@ class MainActivity : Activity() {
         addView(text(t, 14.5f, FG).apply { setPadding(dp(10), 0, dp(4), 0) }, LinearLayout.LayoutParams(0, -2, 1f))
     }
     /** Pill gradient for "danger" actions (disconnect). */
-    private fun dangerPill() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(lighten(BAD), BAD, darken(BAD))).apply { cornerRadius = dp(28).toFloat() }
+    private fun dangerPill() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(lighten(BAD), BAD, darken(BAD))).apply { cornerRadius = dp(15).toFloat() }
     private fun text(s: CharSequence, size: Float = 14f, color: Int = 0, digital: Boolean = false) =
         TextView(this).apply { text = s; textSize = size; setTextColor(if (color == 0) FG else color); typeface = if (digital) digi else if (size <= 12.5f) (fontR ?: font) else font }
     /** Icon + label as one CharSequence (icon drawn inline, centered). */
@@ -1524,8 +1532,8 @@ class MainActivity : Activity() {
     private fun paint() {
         if (::radar.isInitialized && !running) setGo(false)
         gameCards.forEachIndexed { i, (cv, nm, tk) -> val sel = i == game
-            cv.background = if (sel) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(al(R1, if (DARK) 70 else 45), CG2)).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(2), R1) }
-                else GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(22).toFloat(); setStroke(dp(1), al(R1, if (DARK) 40 else 55)) }
+            cv.background = if (sel) GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(al(R1, if (DARK) 70 else 45), CG2)).apply { cornerRadius = dp(12).toFloat(); setStroke(dp(2), R1) }
+                else GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(CG1, CG2)).apply { cornerRadius = dp(12).toFloat(); setStroke(dp(1), al(R1, if (DARK) 40 else 55)) }
             cv.elevation = if (sel) dp(8).toFloat() else dp(1).toFloat(); glow(cv)
             nm.setTextColor(if (sel) FG else GREY); tk.visibility = if (sel) View.VISIBLE else View.INVISIBLE }
         paintInfo(); paintNet()
@@ -1561,7 +1569,7 @@ class MainActivity : Activity() {
     private fun iconBtn(name: String, always: Boolean = false, click: () -> Unit) = ImageButton(this).apply {
         try { setImageDrawable(IconDrawable(name, R1)) } catch (_: Throwable) { try { setImageBitmap(android.graphics.BitmapFactory.decodeStream(assets.open("ui/$name.png"))); setColorFilter(R1) } catch (_: Exception) {} }
         scaleType = android.widget.ImageView.ScaleType.FIT_CENTER; setPadding(dp(11), dp(11), dp(11), dp(11))
-        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(15).toFloat(); setStroke(dp(1), al(R1, 110)) }
+        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(RAISE, CH)).apply { cornerRadius = dp(8).toFloat(); setStroke(dp(1), al(R1, 110)) }
         elevation = dp(4).toFloat(); glow(this); fx(this, 15)
         setOnClickListener { click() }
     }
@@ -1833,7 +1841,7 @@ class MainActivity : Activity() {
             hint = T("مثلاً 1.1.1.1", "e.g. 1.1.1.1", "例如 1.1.1.1"); setHintTextColor(GREY); setTextColor(FG); textSize = 15f; typeface = font
             inputType = android.text.InputType.TYPE_CLASS_TEXT; isSingleLine = true; textDirection = View.TEXT_DIRECTION_LTR
             background = outline(16); setPadding(dp(14), 0, dp(14), 0)
-            setOnFocusChangeListener { v, f -> v.background = if (f) GradientDrawable().apply { setColor(CH); cornerRadius = dp(16).toFloat(); setStroke(dp(2), R1) } else outline(16) }
+            setOnFocusChangeListener { v, f -> v.background = if (f) GradientDrawable().apply { setColor(CH); cornerRadius = dp(9).toFloat(); setStroke(dp(2), R1) } else outline(16) }
         }
         row.addView(et, LinearLayout.LayoutParams(0, dp(48), 1f).apply { marginEnd = dp(8) })
         val chips = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
@@ -1847,11 +1855,11 @@ class MainActivity : Activity() {
                 val isSaved = ip in savedList()
                 r.addView(btn(if (isSaved) "✔ " + T("ذخیره شد", "Saved", "已保存") else "💾 " + T("ذخیره", "Save", "保存")) {
                     if (ip !in savedList()) { saveSaved(savedList().apply { add(0, ip) }); UiKit.toastMake(this, T("ذخیره شد؛ توی تنظیمات هست", "Saved — find it in Settings", "已保存，可在设置中查看"), Toast.LENGTH_SHORT).show() }
-                    draw() }.apply { textSize = 12f; background = if (isSaved) GradientDrawable().apply { setColor(al(GOOD, 36)); cornerRadius = dp(20).toFloat(); setStroke(dp(1), al(GOOD, 120)) } else raisedBg(10); setTextColor(if (isSaved) GOOD else FG) }, LinearLayout.LayoutParams(-2, dp(36)).apply { marginEnd = dp(6) })
+                    draw() }.apply { textSize = 12f; background = if (isSaved) GradientDrawable().apply { setColor(al(GOOD, 36)); cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(GOOD, 120)) } else raisedBg(10); setTextColor(if (isSaved) GOOD else FG) }, LinearLayout.LayoutParams(-2, dp(36)).apply { marginEnd = dp(6) })
                 r.addView(btn("✕") { saveCustom(customList().apply { remove(ip) }); draw() }.apply { textSize = 13f; setTextColor(BAD); setPadding(0, 0, 0, 0); background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(al(BAD, 30)); setStroke(dp(1), al(BAD, 110)) } }, LinearLayout.LayoutParams(dp(36), dp(36)))
                 chips.addView(r, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
                 manualRes[ip]?.let { res ->
-                    chips.addView(text("", 12f, FG).apply { text = res; setLineSpacing(0f, 1.35f); background = GradientDrawable().apply { setColor(CH); cornerRadius = dp(14).toFloat(); setStroke(dp(1), al(R1, 70)) }
+                    chips.addView(text("", 12f, FG).apply { text = res; setLineSpacing(0f, 1.35f); background = GradientDrawable().apply { setColor(CH); cornerRadius = dp(8).toFloat(); setStroke(dp(1), al(R1, 70)) }
                         setPadding(dp(12), dp(9), dp(12), dp(9)) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(4) })
                 }
             }
@@ -2063,7 +2071,7 @@ class MainActivity : Activity() {
         val c = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card(20); setPadding(dp(14), dp(14), dp(14), dp(14)); elevation = dp(2).toFloat() }
         val top = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         top.addView(text("$n", 15f, ON_ACC, true).apply { gravity = Gravity.CENTER; includeFontPadding = false
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(12).toFloat() }; elevation = dp(4).toFloat(); glow(this) },
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(8).toFloat() }; elevation = dp(4).toFloat(); glow(this) },
             LinearLayout.LayoutParams(dp(38), dp(38)).apply { marginEnd = dp(12) })
         val mid = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         mid.addView(text(r.dns, 18f, FG, true).apply { textDirection = View.TEXT_DIRECTION_LTR; gravity = Gravity.START; maxLines = 1; letterSpacing = 0.02f })

@@ -91,13 +91,13 @@ object UiKit {
     fun primaryBtn(ctx: Context, label: CharSequence, k: Colors = colors(ctx)) = TextView(ctx).apply {
         text = label; typeface = bold(ctx); textSize = 15f; setTextColor(k.onAcc); gravity = Gravity.CENTER; maxLines = 1
         setPadding(dp(ctx, 14f), 0, dp(ctx, 14f), 0); isClickable = true; isFocusable = true
-        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(k.acL, k.r1, k.acD)).apply { cornerRadius = dp(ctx, 26f).toFloat(); setStroke(dp(ctx, 1f), a(Color.WHITE, 60)) }
+        background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(k.acL, k.r1, k.acD)).apply { cornerRadius = dp(ctx, 14f).toFloat(); setStroke(dp(ctx, 1f), a(Color.WHITE, 60)) }
         elevation = dp(ctx, 6f).toFloat(); shadow(this, k.r1); ripple(this, k); press(this)
     }
     fun secondaryBtn(ctx: Context, label: CharSequence, k: Colors = colors(ctx)) = TextView(ctx).apply {
         text = label; typeface = bold(ctx); textSize = 15f; setTextColor(k.r1); gravity = Gravity.CENTER; maxLines = 1
         setPadding(dp(ctx, 14f), 0, dp(ctx, 14f), 0); isClickable = true; isFocusable = true
-        background = GradientDrawable().apply { setColor(a(k.r1, 20)); cornerRadius = dp(ctx, 26f).toFloat(); setStroke(dp(ctx, 1.2f), a(k.r1, 170)) }
+        background = GradientDrawable().apply { setColor(a(k.r1, 20)); cornerRadius = dp(ctx, 14f).toFloat(); setStroke(dp(ctx, 1.2f), a(k.r1, 170)) }
         ripple(this, k); press(this)
     }
     private fun press(v: View) = v.setOnTouchListener { x, e ->
@@ -105,7 +105,7 @@ object UiKit {
             android.view.MotionEvent.ACTION_UP, android.view.MotionEvent.ACTION_CANCEL -> x.animate().scaleX(1f).scaleY(1f).setDuration(160).start() }; false }
     private fun shadow(v: View, c: Int) { try { if (android.os.Build.VERSION.SDK_INT >= 28) { v.outlineSpotShadowColor = c; v.outlineAmbientShadowColor = c } } catch (_: Throwable) {} }
     private fun ripple(v: View, k: Colors) { try { if (android.os.Build.VERSION.SDK_INT >= 23) v.foreground = android.graphics.drawable.RippleDrawable(android.content.res.ColorStateList.valueOf(a(k.r1, 70)), null,
-        GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(v.context, 26f).toFloat() }) } catch (_: Throwable) {} }
+        GradientDrawable().apply { setColor(Color.WHITE); cornerRadius = dp(v.context, 14f).toFloat() }) } catch (_: Throwable) {} }
 
     /**
      * The app's themed dialog. Use everywhere instead of AlertDialog.
@@ -131,7 +131,7 @@ object UiKit {
             val hdr = LinearLayout(a).apply { gravity = Gravity.CENTER_VERTICAL }
             hdr.addView(ImageView(a).apply {
                 setImageDrawable(IconDrawable(icon, k.onAcc)); setPadding(dp(a, 10f), dp(a, 10f), dp(a, 10f), dp(a, 10f))
-                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(k.acL, k.r1, k.acD)).apply { cornerRadius = dp(a, 15f).toFloat() }
+                background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(k.acL, k.r1, k.acD)).apply { cornerRadius = dp(a, 8f).toFloat() }
                 elevation = dp(a, 6f).toFloat(); shadow(this, k.r1)
             }, LinearLayout.LayoutParams(dp(a, 46f), dp(a, 46f)))
             hdr.addView(TextView(a).apply { text = title; typeface = bold(a); textSize = 18f; setTextColor(k.fg); setPadding(dp(a, 14f), 0, dp(a, 12f), 0) },
@@ -187,7 +187,7 @@ object UiKit {
             val k = colors(ctx)
             val row = LinearLayout(ctx).apply {
                 gravity = Gravity.CENTER_VERTICAL; setPadding(dp(ctx, 8f), dp(ctx, 8f), dp(ctx, 18f), dp(ctx, 8f))
-                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(k.ch, k.card)).apply { cornerRadius = dp(ctx, 30f).toFloat(); setStroke(dp(ctx, 1f), a(k.r1, 150)) }
+                background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(k.ch, k.card)).apply { cornerRadius = dp(ctx, 16f).toFloat(); setStroke(dp(ctx, 1f), a(k.r1, 150)) }
                 elevation = dp(ctx, 10f).toFloat(); shadow(this, k.r1)
                 layoutDirection = if (rtl(ctx)) View.LAYOUT_DIRECTION_RTL else View.LAYOUT_DIRECTION_LTR
             }

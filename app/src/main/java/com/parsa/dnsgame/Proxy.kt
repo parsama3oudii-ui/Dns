@@ -248,7 +248,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback, Camera.PreviewCallback 
             }
         }, FrameLayout.LayoutParams(-1, -1))
         val box = android.widget.LinearLayout(this).apply { orientation = android.widget.LinearLayout.VERTICAL; setPadding(dp(18), dp(14), dp(18), dp(16))
-            background = android.graphics.drawable.GradientDrawable().apply { setColor(card); cornerRadius = dp(22).toFloat(); setStroke(dp(1), r1) }
+            background = android.graphics.drawable.GradientDrawable().apply { setColor(card); cornerRadius = dp(12).toFloat(); setStroke(dp(1), r1) }
             layoutDirection = if (lang == 0) android.view.View.LAYOUT_DIRECTION_RTL else android.view.View.LAYOUT_DIRECTION_LTR }
         val title = android.text.SpannableStringBuilder()
         try { val px = dp(22); title.append("o", IconSpan(IconDrawable("camera", r1), px), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE).append("  ") } catch (_: Throwable) {}
@@ -257,7 +257,7 @@ class ScanActivity : Activity(), SurfaceHolder.Callback, Camera.PreviewCallback 
         box.addView(TextView(this).apply { text = t("کد QR کانفیگ رو داخل کادر نگه دار؛ خودکار خونده می‌شه.", "Keep the config QR inside the frame; it is read automatically.", "将配置二维码置于框内，将自动识别。")
             typeface = fr; textSize = 12.5f; setTextColor(grey); setPadding(0, dp(4), 0, dp(10)) })
         box.addView(TextView(this).apply { text = t("لغو", "Cancel", "取消"); typeface = fb; textSize = 15f; setTextColor(android.graphics.Color.WHITE); gravity = Gravity.CENTER
-            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(acL, r1, acD)).apply { cornerRadius = dp(14).toFloat() }
+            background = android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, intArrayOf(acL, r1, acD)).apply { cornerRadius = dp(8).toFloat() }
             setOnClickListener { setResult(RESULT_CANCELED); release(); finish() } }, android.widget.LinearLayout.LayoutParams(-1, dp(46)))
         f.addView(box, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM).apply { setMargins(dp(14), 0, dp(14), dp(22)) })
         return f

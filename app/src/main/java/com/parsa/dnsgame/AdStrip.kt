@@ -54,7 +54,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         visibility = GONE
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         pager.clipChildren = true
-        pager.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(bg1, bg2)).apply { cornerRadius = dp(18).toFloat(); setStroke(dp(1), al(accent, 90)) }
+        pager.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(bg1, bg2)).apply { cornerRadius = dp(10).toFloat(); setStroke(dp(1), al(accent, 90)) }
         pager.clipToOutline = true
         box.addView(pager, LinearLayout.LayoutParams(-1, dp(84)))
         box.addView(dots, LinearLayout.LayoutParams(-1, dp(14)).apply { topMargin = dp(4) })
@@ -111,7 +111,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
     private fun page(a: Ad): View {
         val c = a.color ?: accent
         val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(10), dp(14), dp(10))
-            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(al(c, 70), al(c, 10))).apply { cornerRadius = dp(18).toFloat() } }
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(al(c, 70), al(c, 10))).apply { cornerRadius = dp(10).toFloat() } }
         if (a.video.isNotBlank()) {
             // video ad: muted, looping, fills the card; the whole card opens the ad's link
             val fr = FrameLayout(context)
@@ -127,7 +127,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         val onlyImg = a.title.isBlank() && a.text.isBlank() && a.image.isNotBlank()
         if (a.image.isNotBlank()) {
             val iv = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
-                background = GradientDrawable().apply { cornerRadius = dp(12).toFloat(); setColor(al(c, 40)) } }
+                background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(al(c, 40)) } }
             row.addView(iv, if (onlyImg) LinearLayout.LayoutParams(-1, -1) else LinearLayout.LayoutParams(dp(62), dp(62)).apply { marginEnd = dp(12) })
             if (onlyImg) row.setPadding(0, 0, 0, 0)
             val cached = imgCache[a.image]
