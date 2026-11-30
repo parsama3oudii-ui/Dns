@@ -116,7 +116,7 @@ object Owner {
             val b2 = JSONObject(body).apply { if (cur != null) put("sha", cur) else remove("sha") }.toString()
             ok = call("PUT", "$REPO/contents/ads.json", tok, b2).first in 200..299
         }
-        if (ok) c.getSharedPreferences("s", Context.MODE_PRIVATE).edit().putString("ads", pretty).apply()
+        if (ok) { c.getSharedPreferences("s", Context.MODE_PRIVATE).edit().putString("ads", pretty).commit(); try { AdStrip.refreshNow() } catch (_: Throwable) {} }
         ok
     } catch (_: Throwable) { false }
 }

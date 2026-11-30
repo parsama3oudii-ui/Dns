@@ -10,8 +10,8 @@ android {
         minSdk = 23
         targetSdk = 34
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
-        versionCode = 62
-        versionName = "13.6"
+        versionCode = 63
+        versionName = "13.7"
     }
     signingConfigs {
         getByName("debug") {

@@ -35,6 +35,9 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         private const val RAW = "https://raw.githubusercontent.com/parsama3oudii-ui/Dns/main/ads.json"
         private const val API = "https://api.github.com/repos/parsama3oudii-ui/Dns/contents/ads.json?ref=main"
         private val imgCache = HashMap<String, Bitmap>()
+        private var live: java.lang.ref.WeakReference<AdStrip>? = null
+        /** 13.7: called after the owner publishes, so the strip shows the new ads right away. */
+        @JvmStatic fun refreshNow() { val v = live?.get() ?: return; v.h.post { v.parse(v.context.getSharedPreferences("s", Context.MODE_PRIVATE).getString("ads", null))?.let { v.show(it) } } }
     }
     private val h = Handler(Looper.getMainLooper())
     private var ads: List<Ad> = emptyList()
@@ -56,17 +59,38 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         pager.clipChildren = true
         pager.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(bg1, bg2)).apply { cornerRadius = dp(10).toFloat(); setStroke(dp(1), al(accent, 90)) }
         pager.clipToOutline = true
-        box.addView(pager, LinearLayout.LayoutParams(-1, dp(84)))
+        box.addView(pager, LinearLayout.LayoutParams(-1, dp(110)))
         box.addView(dots, LinearLayout.LayoutParams(-1, dp(14)).apply { topMargin = dp(4) })
         addView(box, LayoutParams(-1, -2))
         val sp = context.getSharedPreferences("s", Context.MODE_PRIVATE)
         parse(sp.getString("ads", null))?.let { show(it) }
+        live = java.lang.ref.WeakReference(this)
         Thread {
-            val body = fetch(RAW, false) ?: fetch(API, true)
+            // 13.7: GitHub API first (always fresh); raw.githubusercontent can serve a copy up to ~5 min old
+            val body = fetch(API + "&t=" + System.currentTimeMillis(), true) ?: fetch(RAW + "?t=" + System.currentTimeMillis(), false)
             val list = parse(body)
             if (list != null) { sp.edit().putString("ads", body).apply(); h.post { show(list) } }
         }.apply { isDaemon = true }.start()
     }
+
+    /** 13.7: live updates. Every 30 s while the app is open, ask GitHub if ads.json changed (ETag; an unchanged answer costs no rate limit). */
+    private var etag: String? = null
+    private val poll = object : Runnable { override fun run() {
+        Thread { try {
+            val c = URL(API + "&p=1").openConnection() as HttpURLConnection
+            c.connectTimeout = 6000; c.readTimeout = 6000; c.useCaches = false
+            c.setRequestProperty("Accept", "application/vnd.github.raw"); c.setRequestProperty("User-Agent", "DNS-app")
+            etag?.let { c.setRequestProperty("If-None-Match", it) }
+            if (c.responseCode == 200) {
+                etag = c.getHeaderField("ETag")
+                val body = c.inputStream.bufferedReader().readText()
+                parse(body)?.let { l -> context.getSharedPreferences("s", Context.MODE_PRIVATE).edit().putString("ads", body).apply(); h.post { show(l) } }
+            }
+            c.disconnect()
+        } catch (_: Throwable) {} }.apply { isDaemon = true }.start()
+        h.postDelayed(this, 30000L)
+    } }
+    override fun onAttachedToWindow() { super.onAttachedToWindow(); h.removeCallbacks(poll); h.postDelayed(poll, 30000L) }
 
     private fun fetch(u: String, api: Boolean): String? = try {
         val c = URL(u).openConnection() as HttpURLConnection
@@ -95,11 +119,19 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         if (list.isEmpty()) { visibility = GONE; return }
         visibility = VISIBLE
         // photo/video-only ads get a taller card
-        pager.layoutParams = pager.layoutParams.apply { height = if (list.any { it.title.isBlank() && it.text.isBlank() }) dp(160) else dp(84) }
+        pager.layoutParams = pager.layoutParams.apply { height = if (list.any { it.title.isBlank() && it.text.isBlank() }) dp(190) else dp(110) }
         cur = page(list[0]).also { pager.addView(it, LayoutParams(-1, -1)) }
         drawDots()
         h.postDelayed(tick, delay())
     }
+
+    /** 13.7: photo-only ad: the card takes the photo's own shape so the whole photo shows, never cropped. */
+    private fun fitTo(b: Bitmap) { try {
+        if (b.width <= 0) return
+        val w = pager.width.takeIf { it > 0 } ?: (resources.displayMetrics.widthPixels - dp(32))
+        val nh = (w.toLong() * b.height / b.width).toInt().coerceIn(dp(110), dp(300))
+        if (pager.layoutParams.height != nh) pager.layoutParams = pager.layoutParams.apply { height = nh }
+    } catch (_: Throwable) {} }
 
     private fun drawDots() {
         dots.removeAllViews()
@@ -126,14 +158,14 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         }
         val onlyImg = a.title.isBlank() && a.text.isBlank() && a.image.isNotBlank()
         if (a.image.isNotBlank()) {
-            val iv = ImageView(context).apply { scaleType = ImageView.ScaleType.CENTER_CROP; clipToOutline = true
+            val iv = ImageView(context).apply { scaleType = if (onlyImg) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP; clipToOutline = true
                 background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(al(c, 40)) } }
-            row.addView(iv, if (onlyImg) LinearLayout.LayoutParams(-1, -1) else LinearLayout.LayoutParams(dp(62), dp(62)).apply { marginEnd = dp(12) })
+            row.addView(iv, if (onlyImg) LinearLayout.LayoutParams(-1, -1) else LinearLayout.LayoutParams(dp(84), dp(84)).apply { marginEnd = dp(12) })
             if (onlyImg) row.setPadding(0, 0, 0, 0)
             val cached = imgCache[a.image]
-            if (cached != null) iv.setImageBitmap(cached) else Thread { try {
+            if (cached != null) { iv.setImageBitmap(cached); if (onlyImg) h.post { if (cur === row) fitTo(cached) } } else Thread { try {
                 val b = (URL(a.image).openConnection() as HttpURLConnection).run { connectTimeout = 6000; readTimeout = 8000; inputStream.use { BitmapFactory.decodeStream(it) } }
-                if (b != null) { imgCache[a.image] = b; h.post { iv.setImageBitmap(b) } }
+                if (b != null) { imgCache[a.image] = b; h.post { iv.setImageBitmap(b); if (onlyImg && cur === row) fitTo(b) } }
             } catch (_: Throwable) {} }.apply { isDaemon = true }.start()
         }
         if (!onlyImg) {
@@ -155,6 +187,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         val old = cur ?: return
         idx = (idx + dir + ads.size) % ads.size
         val nv = page(ads[idx]); pager.addView(nv, LayoutParams(-1, -1)); cur = nv
+        ads[idx].let { ad -> if (ad.title.isBlank() && ad.text.isBlank() && ad.video.isBlank() && ad.image.isNotBlank()) imgCache[ad.image]?.let { fitTo(it) } }
         val w = pager.width.toFloat().takeIf { it > 0 } ?: dp(300).toFloat()
         val s = if (layoutDirection == LAYOUT_DIRECTION_RTL) -dir else dir
         nv.translationX = s * w
@@ -184,5 +217,5 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         return true
     }
 
-    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); h.removeCallbacks(tick) }
+    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); h.removeCallbacks(tick); h.removeCallbacks(poll) }
 }
