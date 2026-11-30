@@ -111,13 +111,25 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         }
     } catch (_: Throwable) { null }
 
+    private var empty = false
     private fun show(list: List<Ad>) {
-        if (list == ads) return
+        if (list == ads || (list.isEmpty() && empty)) return
         ads = list; idx = 0
         h.removeCallbacks(tick)
         pager.removeAllViews(); cur = null
-        if (list.isEmpty()) { visibility = GONE; return }
         visibility = VISIBLE
+        if (list.isEmpty()) {
+            // 13.8: no ads -> a small card that opens the Telegram channel (link not shown)
+            val l = try { context.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("lang", 0) } catch (_: Throwable) { 0 }
+            val tg = Ad(arrayOf("کانال تلگرام ما", "Our Telegram channel", "我们的 Telegram 频道")[l.coerceIn(0, 2)],
+                arrayOf("برای خبرها و آپدیت‌ها عضو شو", "Join for news and updates", "加入获取新闻和更新")[l.coerceIn(0, 2)],
+                "", "https://t.me/DNS_parsa", Color.parseColor("#229ED9"))
+            ads = listOf(tg); empty = true
+            pager.layoutParams = pager.layoutParams.apply { height = dp(64) }
+            cur = page(tg).also { pager.addView(it, LayoutParams(-1, -1)) }
+            drawDots(); return
+        }
+        empty = false
         // photo/video-only ads get a taller card
         pager.layoutParams = pager.layoutParams.apply { height = if (list.any { it.title.isBlank() && it.text.isBlank() }) dp(190) else dp(110) }
         cur = page(list[0]).also { pager.addView(it, LayoutParams(-1, -1)) }
