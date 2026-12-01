@@ -40,9 +40,11 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         @JvmStatic fun refreshNow() { val v = live?.get() ?: return; v.h.post { v.parse(v.context.getSharedPreferences("s", Context.MODE_PRIVATE).getString("ads", null))?.let { v.show(it) } } }
     }
     /** 13.9: one fixed size for every card (ads, photos, videos, the Telegram card) so the slot never jumps. */
-    private val SIZE = 140
+    private val SIZE = 91  // 14.0: 35% smaller (was 140)
     private val h = Handler(Looper.getMainLooper())
     private var ads: List<Ad> = emptyList()
+    /** 14.0: the raw incoming list (without the Telegram card), used for dedupe. */
+    private var raw: List<Ad>? = null
     private var idx = 0
     private val pager = FrameLayout(ctx)
     private val dots = LinearLayout(ctx).apply { gravity = Gravity.CENTER }
@@ -116,33 +118,29 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
     private var empty = false
     private var shownOnce = false
     private fun show(list: List<Ad>) {
-        try { show0(list) } catch (_: Throwable) { try { pager.removeAllViews(); cur = null; ads = emptyList(); empty = false; shownOnce = false; show0(emptyList()) } catch (_: Throwable) {} }
+        try { show0(list) } catch (_: Throwable) { try { pager.removeAllViews(); cur = null; ads = emptyList(); raw = null; empty = false; shownOnce = false; show0(emptyList()) } catch (_: Throwable) {} }
         visibility = VISIBLE
     }
+    private fun tgCard(): Ad {
+        val l = try { context.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("lang", 0) } catch (_: Throwable) { 0 }
+        return Ad(arrayOf("کانال تلگرام ما", "Our Telegram channel", "我们的 Telegram 频道")[l.coerceIn(0, 2)],
+            arrayOf("برای خبرها و آپدیت‌ها عضو شو", "Join for news and updates", "加入获取新闻和更新")[l.coerceIn(0, 2)],
+            "", "https://t.me/DNS_parsa", Color.parseColor("#229ED9"))
+    }
     private fun show0(list: List<Ad>) {
-        if (shownOnce && (list == ads || (list.isEmpty() && empty))) return
+        if (shownOnce && (list == raw || (list.isEmpty() && empty))) return
         shownOnce = true
-        ads = list; idx = 0
+        raw = list
+        // 14.0: the Telegram card is always the last slide, with or without ads
+        val all = list + tgCard()
+        ads = all; idx = 0; empty = list.isEmpty()
         h.removeCallbacks(tick)
         pager.removeAllViews(); cur = null
         visibility = VISIBLE
-        if (list.isEmpty()) {
-            // 13.8: no ads -> a small card that opens the Telegram channel (link not shown)
-            val l = try { context.getSharedPreferences("s", Context.MODE_PRIVATE).getInt("lang", 0) } catch (_: Throwable) { 0 }
-            val tg = Ad(arrayOf("کانال تلگرام ما", "Our Telegram channel", "我们的 Telegram 频道")[l.coerceIn(0, 2)],
-                arrayOf("برای خبرها و آپدیت‌ها عضو شو", "Join for news and updates", "加入获取新闻和更新")[l.coerceIn(0, 2)],
-                "", "https://t.me/DNS_parsa", Color.parseColor("#229ED9"))
-            ads = listOf(tg); empty = true
-            pager.layoutParams = pager.layoutParams.apply { height = dp(SIZE) }
-            cur = page(tg).also { pager.addView(it, LayoutParams(-1, -1)) }
-            drawDots(); return
-        }
-        empty = false
-        // photo/video-only ads get a taller card
         pager.layoutParams = pager.layoutParams.apply { height = dp(SIZE) }
-        cur = page(list[0]).also { pager.addView(it, LayoutParams(-1, -1)) }
+        cur = page(all[0]).also { pager.addView(it, LayoutParams(-1, -1)) }
         drawDots()
-        h.postDelayed(tick, delay())
+        if (all.size > 1) h.postDelayed(tick, delay())
     }
 
     /** 13.7: photo-only ad: the card takes the photo's own shape so the whole photo shows, never cropped. */
@@ -163,7 +161,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
 
     private fun page(a: Ad): View {
         val c = a.color ?: accent
-        val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(14), dp(10), dp(14), dp(10))
+        val row = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL; setPadding(dp(12), dp(6), dp(12), dp(6))
             background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(al(c, 70), al(c, 10))).apply { cornerRadius = dp(10).toFloat() } }
         if (a.video.isNotBlank()) {
             // video ad: muted, looping, fills the card; the whole card opens the ad's link
@@ -173,7 +171,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
             vv.setOnPreparedListener { mp -> try { mp.isLooping = true; mp.setVolume(0f, 0f) } catch (_: Throwable) {}; vv.start() }
             vv.setOnErrorListener { _, _, _ -> true }
             try { vv.setVideoURI(Uri.parse(a.video)) } catch (_: Throwable) {}
-            if (a.title.isNotBlank()) fr.addView(TextView(context).apply { text = a.title; textSize = 14f; setTextColor(Color.WHITE); typeface = font; setShadowLayer(6f, 0f, 1f, Color.BLACK); setPadding(dp(12), dp(8), dp(12), dp(8)) },
+            if (a.title.isNotBlank()) fr.addView(TextView(context).apply { text = a.title; textSize = 13f; setTextColor(Color.WHITE); typeface = font; setShadowLayer(6f, 0f, 1f, Color.BLACK); setPadding(dp(10), dp(4), dp(10), dp(4)) },
                 LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START))
             return fr
         }
@@ -181,7 +179,7 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         if (a.image.isNotBlank()) {
             val iv = ImageView(context).apply { scaleType = if (onlyImg) ImageView.ScaleType.FIT_CENTER else ImageView.ScaleType.CENTER_CROP; clipToOutline = true
                 background = GradientDrawable().apply { cornerRadius = dp(8).toFloat(); setColor(al(c, 40)) } }
-            row.addView(iv, if (onlyImg) LinearLayout.LayoutParams(-1, -1) else LinearLayout.LayoutParams(dp(84), dp(84)).apply { marginEnd = dp(12) })
+            row.addView(iv, if (onlyImg) LinearLayout.LayoutParams(-1, -1) else LinearLayout.LayoutParams(dp(68), dp(68)).apply { marginEnd = dp(10) })
             if (onlyImg) row.setPadding(0, 0, 0, 0)
             val cached = imgCache[a.image]
             if (cached != null) { iv.setImageBitmap(cached); if (onlyImg) h.post { if (cur === row) fitTo(cached) } } else Thread { try {
@@ -193,10 +191,10 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
             val linkOnly = a.title.isBlank() && a.text.isBlank() && a.image.isBlank()
             val col = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
             if (linkOnly) col.addView(TextView(context).apply { text = a.link.substringAfter("://").trimEnd('/'); textSize = 14f; setTextColor(fg); typeface = font; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END; textDirection = TEXT_DIRECTION_LTR })
-            if (a.title.isNotBlank()) col.addView(TextView(context).apply { text = a.title; textSize = 15f; setTextColor(fg); typeface = font; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
-            if (a.text.isNotBlank()) col.addView(TextView(context).apply { text = a.text; textSize = 12f; setTextColor(grey); typeface = fontR ?: font; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
+            if (a.title.isNotBlank()) col.addView(TextView(context).apply { text = a.title; textSize = 14f; setTextColor(fg); typeface = font; maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END })
+            if (a.text.isNotBlank()) col.addView(TextView(context).apply { text = a.text; textSize = 11.5f; setTextColor(grey); typeface = fontR ?: font; maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END })
             row.addView(col, LinearLayout.LayoutParams(0, -2, 1f))
-            if (a.link.isNotBlank()) row.addView(TextView(context).apply { text = "›"; textSize = 24f; setTextColor(c); typeface = font; scaleX = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1f else 1f },
+            if (a.link.isNotBlank()) row.addView(TextView(context).apply { text = "›"; textSize = 22f; setTextColor(c); typeface = font; scaleX = if (layoutDirection == LAYOUT_DIRECTION_RTL) -1f else 1f },
                 LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
         }
         return row

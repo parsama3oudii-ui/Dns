@@ -7,7 +7,7 @@ import android.text.style.ReplacementSpan
 /** Simple line icons drawn on a 24x24 grid, scaled to the bounds. */
 class IconDrawable(private val kind: String, private val color: Int) : Drawable() {
     companion object {
-        /** 12.7: when set (Game Booster theme), icons drawn in [gradKey] get this indigo -> sky -> cyan gradient. */
+        /** 12.7: when set (Main theme), icons drawn in [gradKey] get this indigo -> sky -> cyan gradient. */
         @JvmStatic var grad: IntArray? = null
         @JvmStatic var gradKey: Int = 0
     }
@@ -63,6 +63,22 @@ class IconDrawable(private val kind: String, private val color: Int) : Drawable(
             "timer" -> { c.drawCircle(12f, 13.5f, 7.5f, p); c.drawLine(12f, 13.5f, 12f, 9.5f, p); c.drawLine(10f, 3f, 14f, 3f, p); c.drawLine(18.5f, 6.5f, 19.8f, 5.2f, p) }
             "speed" -> { c.drawArc(RectF(3f, 5f, 21f, 23f), 180f, 180f, false, p); c.drawLine(12f, 14f, 16.5f, 9f, p); c.drawCircle(12f, 14f, 1.6f, f) }
             "swap" -> { c.drawPath(path(4f, 8f, 18f, 8f), p); c.drawPath(path(14f, 4f, 18f, 8f, 14f, 12f), p); c.drawPath(path(20f, 16f, 6f, 16f), p); c.drawPath(path(10f, 12f, 6f, 16f, 10f, 20f), p) }
+            // 14.0: WireGuard: a curled serpent/dragon head inside a ring (own simple drawing)
+            "wg" -> { c.drawCircle(12f, 12f, 9.8f, Paint(p).apply { strokeWidth = 1.8f })
+                val head = Path().apply { moveTo(10.2f, 9.4f); cubicTo(11.6f, 6.0f, 16.6f, 5.6f, 19.0f, 8.8f); lineTo(16.2f, 10.3f); lineTo(18.4f, 11.9f)
+                    cubicTo(15.6f, 13.6f, 12.4f, 13.2f, 10.6f, 11.8f); close() }
+                head.op(Path().apply { addCircle(14.3f, 8.7f, 0.95f, Path.Direction.CW) }, Path.Op.DIFFERENCE)
+                c.drawPath(head, f)
+                c.drawPath(Path().apply { moveTo(11.2f, 11.0f); cubicTo(7.0f, 10.8f, 5.0f, 14.8f, 8.4f, 16.6f); cubicTo(11.2f, 18.0f, 13.6f, 15.2f, 16.8f, 16.4f) }, Paint(p).apply { strokeWidth = 2.4f }) }
+            // 14.0: DNS: a globe on top of a little network (three linked nodes)
+            "dns" -> { val q = Paint(p).apply { strokeWidth = 2.0f }
+                c.drawCircle(12f, 9.5f, 6.8f, q); c.drawOval(RectF(9.2f, 2.7f, 14.8f, 16.3f), q); c.drawLine(5.2f, 9.5f, 18.8f, 9.5f, q)
+                c.drawLine(12f, 16.3f, 12f, 20f, q); c.drawLine(4.5f, 20f, 19.5f, 20f, q)
+                c.drawCircle(4.5f, 20f, 1.9f, f); c.drawCircle(12f, 20f, 1.9f, f); c.drawCircle(19.5f, 20f, 1.9f, f) }
+            // 14.0: Config: a shield with a key inside
+            "cfg" -> { c.drawPath(Path().apply { moveTo(12f, 2.8f); lineTo(19.2f, 5.8f); lineTo(19.2f, 11f); cubicTo(19.2f, 15.6f, 16f, 19.2f, 12f, 21.2f); cubicTo(8f, 19.2f, 4.8f, 15.6f, 4.8f, 11f); lineTo(4.8f, 5.8f); close() }, p)
+                val q = Paint(p).apply { strokeWidth = 2.0f }
+                c.drawCircle(12f, 9.6f, 2.3f, q); c.drawLine(12f, 11.9f, 12f, 16.6f, q); c.drawLine(12f, 14.2f, 14.1f, 14.2f, q); c.drawLine(12f, 16.4f, 13.6f, 16.4f, q) }
             "power" -> { c.drawArc(RectF(4.5f, 4.5f, 19.5f, 19.5f), -60f, 300f, false, p); c.drawLine(12f, 3f, 12f, 11f, p) }
             else -> c.drawCircle(12f, 12f, 4f, f)
         }

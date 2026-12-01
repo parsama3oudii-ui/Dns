@@ -254,9 +254,9 @@ class MainActivity : Activity() {
     companion object {
         const val ACTION_TOGGLE = "com.parsa.dnsgame.TOGGLE"
         val WHATS_NEW: String get() = T(
-            "• بهبود پایداری\n• آیکن ذخیرهٔ DNS مثل بوکمارک اینستا؛ کنار هر DNS پیداشده هم هست\n• نوار پینگ زیر DNSهای پیداشده حذف شد\n• دکمهٔ کانال تلگرام توی تنظیمات\n• گوشه‌های کادرها کم‌انحناتر شد\n• تم غروب حذف شد\n• تم گیم بوستر با رنگ‌های دقیق آیکونش (سرمه‌ای، نیلی، آبی، فیروزه‌ای)؛ آیکون‌ها و دکمهٔ اتصال هم گرادیان همون رنگ‌ها رو گرفتن\n• تم جدید «گیم بوستر» (سرمه‌ای با آبی و بنفش نئونی) و پیش‌فرض شد؛ شکل برنامه همونه\n• بنفش پررنگ‌تر و قرمز تیره‌تر شد\n• آیکون‌ها برجسته‌تر شدن\n• بعد از پیدا شدن DNS، کادر توضیح پایین DNS حذف می‌شه\n• تست سرعت وقتی از تبش بیرون بری و برگردی، به حالت عادی برمی‌گرده\n• دیگه موقع بازی DNS باعث لگ و قطعی نمی‌شه: جواب‌ها کش می‌شن، اگه DNS دیر جواب بده DNS دوم و پشتیبان همزمان امتحان می‌شن، و پینگ پس‌زمینه سبک‌تر شده\n• دایرهٔ اتصال DNS حالا شبیه عقربه‌شمار تست سرعته و دکمه‌اش علامت روشن/خاموش (⏻) داره\n• رنگ‌های طلایی و سرخابی حذف شدن\n• تست DNS دستی با جزئیات کامل: تعداد پاسخ، افت، کمترین/میانه/بیشترین زمان، نوسان، آی‌پی و پینگ سرور بازی و کیفیت\n• پیام «بازی نصب نیست» هم‌رنگ تم شد\n• پوسته‌ها: ۳ رنگ برتر + ۵ تم ترکیبی (غروب، اقیانوس، نئون، کهکشان، آتش)\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
-            "• Stability improvements\n• Instagram-style bookmark to save a DNS, now also on every found DNS\n• Removed the ping bar under found DNS\n• Telegram channel button in Settings\n• Less rounded corners on cards\n• Sunset theme removed\n• Game Booster theme now uses the exact colors of its icon (navy, indigo, blue, cyan); icons and the connect button use the same gradient\n• New \"Game Booster\" theme (navy with neon blue and purple), now the default; layout unchanged\n• Deeper purple and darker red\n• Bolder icons\n• The info box under DNS hides once DNS are found\n• Speed test resets when you leave its tab and come back\n• DNS no longer causes lag or drops in-game: answers are cached, a slow DNS is raced against the second and a backup, and background pinging is lighter\n• The DNS connect dial now looks like the speed test gauge, with an on/off (⏻) button\n• Gold and magenta removed\n• Detailed manual DNS test: answers, loss, min/median/max time, jitter, game server IP and ping, and quality\n• The game-not-installed message now matches the theme\n• Themes: 3 best colors plus 5 two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
-            "• 稳定性改进\n• Instagram 风格的书签按钮保存 DNS，找到的 DNS 旁也有\n• 移除找到的 DNS 下方的延迟条\n• 设置中新增 Telegram 频道按钮\n• 卡片圆角更小\n• 移除日落主题\n• 游戏加速主题采用其图标的精确配色（深蓝、靛蓝、蓝、青）；图标与连接按钮使用同款渐变\n• 新增“游戏加速”主题（深蓝配霓虹蓝紫），设为默认；布局不变\n• 紫色更深，红色更暗\n• 图标更醒目\n• 找到 DNS 后隐藏底部说明框\n• 离开测速页再回来时自动重置\n• 游戏中 DNS 不再造成卡顿或断线：缓存应答，慢 DNS 时同时尝试备用，后台测速更轻\n• DNS 连接表盘改为测速仪表样式，按钮为开关 (⏻) 图标\n• 移除金色和洋红\n• 手动 DNS 详细测试：响应数、丢失、最低/中位/最高时间、抖动、游戏服务器 IP 与延迟及质量\n• “未安装游戏”提示与主题一致\n• 主题：3 种最佳颜色 + 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
+            "• بهبود ظاهر\n• بهبود پایداری\n• آیکن ذخیرهٔ DNS مثل بوکمارک اینستا؛ کنار هر DNS پیداشده هم هست\n• نوار پینگ زیر DNSهای پیداشده حذف شد\n• دکمهٔ کانال تلگرام توی تنظیمات\n• گوشه‌های کادرها کم‌انحناتر شد\n• تم غروب حذف شد\n• تم گیم بوستر با رنگ‌های دقیق آیکونش (سرمه‌ای، نیلی، آبی، فیروزه‌ای)؛ آیکون‌ها و دکمهٔ اتصال هم گرادیان همون رنگ‌ها رو گرفتن\n• تم جدید «گیم بوستر» (سرمه‌ای با آبی و بنفش نئونی) و پیش‌فرض شد؛ شکل برنامه همونه\n• بنفش پررنگ‌تر و قرمز تیره‌تر شد\n• آیکون‌ها برجسته‌تر شدن\n• بعد از پیدا شدن DNS، کادر توضیح پایین DNS حذف می‌شه\n• تست سرعت وقتی از تبش بیرون بری و برگردی، به حالت عادی برمی‌گرده\n• دیگه موقع بازی DNS باعث لگ و قطعی نمی‌شه: جواب‌ها کش می‌شن، اگه DNS دیر جواب بده DNS دوم و پشتیبان همزمان امتحان می‌شن، و پینگ پس‌زمینه سبک‌تر شده\n• دایرهٔ اتصال DNS حالا شبیه عقربه‌شمار تست سرعته و دکمه‌اش علامت روشن/خاموش (⏻) داره\n• رنگ‌های طلایی و سرخابی حذف شدن\n• تست DNS دستی با جزئیات کامل: تعداد پاسخ، افت، کمترین/میانه/بیشترین زمان، نوسان، آی‌پی و پینگ سرور بازی و کیفیت\n• پیام «بازی نصب نیست» هم‌رنگ تم شد\n• پوسته‌ها: ۳ رنگ برتر + ۵ تم ترکیبی (غروب، اقیانوس، نئون، کهکشان، آتش)\n• طراحی کاملاً جدید کل برنامه: کارت‌های شیشه‌ای با گرادیان و نور ملایم، نوار تب قرصی با نشانگر متحرک، دکمهٔ اتصال درخشان با رادار جدید و حلقهٔ پیشرفت، کاورهای بازی، کارت‌های نتیجهٔ DNS با برچسب کیفیت پینگ، و تنظیمات، دیالوگ‌ها و اعلان‌های تازه\n• جستجوی DNS به روش قبلی برگشت\n• حالت تیره کمی تیره‌تر شد\n• کادر «شبکهٔ فعلی» از تب DNS حذف شد",
+            "• Visual improvements\n• Stability improvements\n• Instagram-style bookmark to save a DNS, now also on every found DNS\n• Removed the ping bar under found DNS\n• Telegram channel button in Settings\n• Less rounded corners on cards\n• Sunset theme removed\n• Game Booster theme now uses the exact colors of its icon (navy, indigo, blue, cyan); icons and the connect button use the same gradient\n• New \"Game Booster\" theme (navy with neon blue and purple), now the default; layout unchanged\n• Deeper purple and darker red\n• Bolder icons\n• The info box under DNS hides once DNS are found\n• Speed test resets when you leave its tab and come back\n• DNS no longer causes lag or drops in-game: answers are cached, a slow DNS is raced against the second and a backup, and background pinging is lighter\n• The DNS connect dial now looks like the speed test gauge, with an on/off (⏻) button\n• Gold and magenta removed\n• Detailed manual DNS test: answers, loss, min/median/max time, jitter, game server IP and ping, and quality\n• The game-not-installed message now matches the theme\n• Themes: 3 best colors plus 5 two-color themes (Sunset, Ocean, Neon, Galaxy, Fire)\n• A completely new design for the whole app: glass cards with soft gradients and glow, a pill tab bar with a sliding indicator, a glowing connect button with a new radar and progress ring, game covers, DNS result cards with ping-quality chips, and fresh settings, dialogs and toasts\n• DNS search is back to the previous method\n• Dark mode is a bit darker\n• The Network box was removed from the DNS tab",
+            "• 界面改进\n• 稳定性改进\n• Instagram 风格的书签按钮保存 DNS，找到的 DNS 旁也有\n• 移除找到的 DNS 下方的延迟条\n• 设置中新增 Telegram 频道按钮\n• 卡片圆角更小\n• 移除日落主题\n• 游戏加速主题采用其图标的精确配色（深蓝、靛蓝、蓝、青）；图标与连接按钮使用同款渐变\n• 新增“游戏加速”主题（深蓝配霓虹蓝紫），设为默认；布局不变\n• 紫色更深，红色更暗\n• 图标更醒目\n• 找到 DNS 后隐藏底部说明框\n• 离开测速页再回来时自动重置\n• 游戏中 DNS 不再造成卡顿或断线：缓存应答，慢 DNS 时同时尝试备用，后台测速更轻\n• DNS 连接表盘改为测速仪表样式，按钮为开关 (⏻) 图标\n• 移除金色和洋红\n• 手动 DNS 详细测试：响应数、丢失、最低/中位/最高时间、抖动、游戏服务器 IP 与延迟及质量\n• “未安装游戏”提示与主题一致\n• 主题：3 种最佳颜色 + 5 个双色主题（日落、海洋、霓虹、银河、火焰）\n• 全新设计整个应用：带柔和渐变与光晕的玻璃卡片、带滑动指示器的胶囊标签栏、带新雷达和进度环的发光连接按钮、游戏封面、带延迟质量标签的 DNS 结果卡片，以及全新的设置、对话框和提示\n• DNS 搜索恢复为之前的方式\n• 深色模式更深一些\n• 已从 DNS 页移除“当前网络”框") + if (LANG == 0) WHATS_NEW_OLD else ""
         const val WHATS_NEW_OLD = "• بازی جدید: فری فایر (با کاور اصلی)\n• زیر دکمهٔ اتصال وایرگارد و کانفیگ، نمودار زندهٔ پینگ اتصال (هر ۵ ثانیه)\n• کارت شبکه: قدرت سیگنال وای‌فای/آنتن، پینگ مودم و پینگ اینترنت، و اینکه لگ از کجاست\n• اسکن آی‌پی تمیز کلادفلر در تب کانفیگ، با ساخت کانفیگ با همون آی‌پی\n• حالت بازی در تنظیمات: موقع بازی «مزاحم نشوید» روشن می‌شه\n• نوتیفیکیشن فقط وقتی وصلی نشون داده می‌شه\n• کادر «درباره برنامه» در تنظیمات\n• تست DNS سریع‌تر: DNSهای مرده زیر یک ثانیه رد می‌شن، دامنه‌ها هم‌زمان تست می‌شن و پینگ هر سرور بازی یک بار گرفته می‌شه\n• تست دقیق‌تر: ۳ بار پرسش برای هر دامنه و ۷ بار پینگ (اولی گرم‌کردنه)، با میانه به‌جای بهترین عدد\n• بالای صفحه نشون می‌ده الان روی وای‌فایی یا اینترنت همراه (و کدوم اپراتور)\n• دکمهٔ «حذف همهٔ خراب‌ها» بعد از تست همه در وایرگارد و کانفیگ\n• ۱۳ رنگ جدید: مشکی، سفید پررنگ، مشکی‌قرمز، مشکی‌طلایی، مشکی‌آبی، مشکی‌سبز، مشکی‌بنفش، مشکی‌فیروزه‌ای، قهوه‌ای، شرابی، یاسی، زیتونی، هلویی\n• سرورهای DNS برگشت به حالت قبل (همون لیست و تنظیمات نسخهٔ ۱۱.۴)\n• با زدن روی آیکن بازی، اگه بازی روی گوشی نصب باشه مستقیم باز می‌شه\n• تست سرعت: دکمهٔ رفرش کنار شروع حذف شد؛ با زدن «توقف» تست کامل متوقف می‌شه و همه‌چیز (عددها، گیج، نمودار و نتیجه) به حالت اول برمی‌گرده\n• صفحهٔ وایرگارد و کانفیگ از نو: کارت وضعیت بالا (وصل/نه، اسم سرور، پینگ)، دکمهٔ بزرگ اتصال، بخش «افزودن» و بخش «سرورها» جدا، و هر سرور با دایرهٔ رنگی پینگ\n• با قطع اتصال، نوتیفیکیشن «وصل» کامل بسته می‌شه\n• DNSهای بیشتر: شکن پرو، مخابرات، سرور.آی‌آر، هاست‌ایران و چند DNS گیمینگ ایرانی دیگه، به‌علاوهٔ تا ۱۴۰ DNS از لیست آنلاین ایران\n• تست سریع‌تر با ۱۶ تست هم‌زمان\n• بهترین DNSها برای هر بازی، جدا برای وای‌فای و اینترنت گوشی (هر اپراتور) یادش می‌مونه؛ دفعهٔ بعد اول اونا تست می‌شن و با ★ نشون داده می‌شن"
     }
     private lateinit var font: Typeface
@@ -342,8 +342,9 @@ class MainActivity : Activity() {
         val hdrTitle = text("DNS", 30f, R1, true).apply { typeface = UiKit.display(this@MainActivity); setShadowLayer(dp(14).toFloat(), 0f, 0f, al(R1, 200)); letterSpacing = 0.14f; maxLines = 1; includeFontPadding = false
             gravity = Gravity.END or Gravity.CENTER_VERTICAL; textDirection = View.TEXT_DIRECTION_LTR; ellipsize = null
             addOnLayoutChangeListener { v, l, _, r, _, _, _, _, _ -> try { (v as TextView).paint.shader = android.graphics.LinearGradient(0f, 0f, (r - l).toFloat(), 0f, intArrayOf(AC_L, R1, AC_D), null, android.graphics.Shader.TileMode.CLAMP); v.invalidate() } catch (_: Throwable) {} } }
-        hdr.addView(iconBtn("refresh", always = true) { resetAll() }, LinearLayout.LayoutParams(dp(44), dp(44)))
-        hdr.addView(iconBtn("gear") { settings() }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(8) })
+        // 14.0: settings and refresh swapped
+        hdr.addView(iconBtn("gear") { settings() }, LinearLayout.LayoutParams(dp(44), dp(44)))
+        hdr.addView(iconBtn("refresh", always = true) { resetAll() }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { leftMargin = dp(8) })
         // flexible spacer pushes the brand to the right edge; it wraps its content so nothing overlaps on narrow screens
         hdr.addView(View(this), LinearLayout.LayoutParams(0, 1, 1f).apply { leftMargin = dp(8) })
         val brand = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.END }
@@ -370,7 +371,7 @@ class MainActivity : Activity() {
         val tabStart = root.childCount
 
         infoBox = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; background = card(); setPadding(dp(16), dp(14), dp(16), dp(16)); elevation = dp(2).toFloat() }
-        infoBox.addView(cardTitle("shield", T("DNS چنجر", "DNS changer", "DNS 切换"), 8))
+        infoBox.addView(cardTitle("dns", T("DNS چنجر", "DNS changer", "DNS 切换"), 8))
         infoText = text("", 13f, FG).apply { setLineSpacing(0f, 1.3f) }
         infoBox.addView(infoText)
         offBtn = btn(T("لغو DNS", "Cancel DNS", "取消 DNS")) {
@@ -386,7 +387,7 @@ class MainActivity : Activity() {
 
         // 12.1: "current network" box removed from the DNS tab (user asked)
         watchNet()
-        root.addView(sectionHead("apps", T("بازی", "Game", "游戏")))
+        gamesHead = sectionHead("apps", T("بازی", "Game", "游戏")); root.addView(gamesHead)
         val gs = HorizontalScrollView(this).apply { isHorizontalScrollBarEnabled = false; overScrollMode = View.OVER_SCROLL_NEVER; clipToPadding = false }
         val gl = LinearLayout(this).apply { isBaselineAligned = false; setPadding(dp(2), dp(4), dp(2), dp(10)); clipToPadding = false; clipChildren = false }
         gs.addView(gl)
@@ -408,6 +409,7 @@ class MainActivity : Activity() {
             fx(cardV, 20)
             gameCards.add(Triple(cardV, nm, tick)); gl.addView(cardV, LinearLayout.LayoutParams(dp(96), -2).apply { marginEnd = dp(8) })
         }
+        gamesBox = gs
         root.addView(gs, LinearLayout.LayoutParams(-1, -2).apply { bottomMargin = dp(4) })
 
         val cs = HorizontalScrollView(this); val cl = LinearLayout(this); cs.addView(cl)
@@ -468,7 +470,7 @@ class MainActivity : Activity() {
         val speedBox: View = try { speedPage() } catch (_: Throwable) { text(T("تست سرعت در دسترس نیست", "Speed test unavailable", "测速不可用"), 13f, GREY) }
         root.addView(speedBox, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         val pages = listOf(dnsBox, wgCard, cfgCard, speedBox)
-        val tabDefs = listOf("globe" to "DNS", "lock" to T("وایرگارد", "WireGuard", "WireGuard"), "shield" to T("کانفیگ", "Config", "配置"), "bolt" to T("تست سرعت", "Speed", "测速"))
+        val tabDefs = listOf("dns" to "DNS", "wg" to T("وایرگارد", "WireGuard", "WireGuard"), "cfg" to T("کانفیگ", "Config", "配置"), "bolt" to T("تست سرعت", "Speed", "测速"))
         val tabs = ArrayList<TextView>()
         var curTab = -1
         fun moveInd(i: Int, anim: Boolean) {
@@ -505,12 +507,24 @@ class MainActivity : Activity() {
         setContentView(scroll)
         if (savedInstanceState == null) Updater.check(this, LANG == 0)
         paint()
+        connUi()
         tick()
     }
 
     private lateinit var go: Button
     private var pulse: PulseRing? = null
     private var spark: Sparkline? = null
+    private var gamesHead: View? = null; private var gamesBox: View? = null
+    /** 14.0: any DNS / Config / WireGuard connection is up (or coming up). */
+    private fun anyConn() = DnsVpnService.active != null || ProxyVpnService.active != null
+    /** 14.0: while connected, the ping charts and the games box are hidden; they come back on disconnect. Read from live state, so it is right after recreate() too. */
+    private fun connUi() { try {
+        val on = anyConn()
+        val vis = if (on) View.GONE else View.VISIBLE
+        gamesHead?.let { if (it.visibility != vis) it.visibility = vis }
+        gamesBox?.let { if (it.visibility != vis) it.visibility = vis }
+        listOf(spark, wgChart, cfgChart).forEach { v -> v ?: return@forEach; if (v.visibility != View.GONE) v.visibility = View.GONE }  // 14.0: ping charts removed
+    } catch (_: Throwable) {} }
     private var pulseAnim: android.animation.ValueAnimator? = null
     @Volatile private var connectingSince = 0L
     private var lastGoState = -1
@@ -594,7 +608,7 @@ class MainActivity : Activity() {
         listOf(wgBtn to true, cfgBtn to false).forEach { (b, wg) ->
             b ?: return@forEach
             val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
-            b.text = if (on) ico("stop", T("قطع", "Disconnect", "断开"), Color.WHITE, 15f) else ico("play", T("اتصال", "Connect", "连接") + (selected(wg)?.let { " · " + it.name.take(22) } ?: ""), ON_ACC, 15f)
+            b.text = if (on) ico("stop", T("قطع", "Disconnect", "断开"), Color.WHITE, 15f) else ico(if (wg) "wg" else "cfg", T("اتصال", "Connect", "连接") + (selected(wg)?.let { " · " + it.name.take(22) } ?: ""), ON_ACC, 15f)
             b.setTextColor(if (on) Color.WHITE else ON_ACC)
             b.background = if (on) dangerPill() else accent(28).apply { setStroke(dp(1), al(AC_S, 160)) }
             glow(b, if (on) BAD else R1)
@@ -641,7 +655,7 @@ class MainActivity : Activity() {
     private val heroBadges = HashMap<Boolean, ImageView>()
     private fun hero(wg: Boolean): View {
         val h = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL; background = card(24); setPadding(dp(16), dp(18), dp(16), dp(18)); elevation = dp(3).toFloat() }
-        val bdg = badge(if (wg) "lock" else "shield", 60).apply { elevation = dp(6).toFloat(); glow(this) }
+        val bdg = badge(if (wg) "wg" else "cfg", 60).apply { elevation = dp(6).toFloat(); glow(this) }
         heroBadges[wg] = bdg
         h.addView(bdg, LinearLayout.LayoutParams(dp(60), dp(60)))
         val col = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(14), 0, 0, 0) }
@@ -663,7 +677,7 @@ class MainActivity : Activity() {
             pill.text = ico(if (ready) "check" else if (on) "bolt" else "power", if (ready) T("وصل", "Connected", "已连接") else if (on) T("در حال اتصال…", "Connecting…", "连接中…") else T("وصل نیستی", "Not connected", "未连接"), if (ready || on) ON_ACC else GREY, 12f)
             pill.setTextColor(if (ready || on) ON_ACC else GREY)
             pill.background = if (ready) GradientDrawable().apply { setColor(GOOD); cornerRadius = dp(11).toFloat() } else if (on) accent(20) else GradientDrawable().apply { setColor(CH); cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(GREY, 90)) }
-            heroBadges[wg]?.let { bd -> bd.setImageDrawable(IconDrawable(if (wg) "lock" else "shield", if (ready) Color.WHITE else if (on) ON_ACC else R1))
+            heroBadges[wg]?.let { bd -> bd.setImageDrawable(IconDrawable(if (wg) "wg" else "cfg", if (ready) Color.WHITE else if (on) ON_ACC else R1))
                 bd.background = if (ready) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(lighten(GOOD), GOOD, darken(GOOD))).apply { cornerRadius = dp(11).toFloat() }
                     else if (on) GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(AC_L, R1, AC_D)).apply { cornerRadius = dp(11).toFloat() }
                     else GradientDrawable().apply { setColor(al(R1, 30)); cornerRadius = dp(11).toFloat(); setStroke(dp(1), al(R1, 110)) }
@@ -711,7 +725,6 @@ class MainActivity : Activity() {
         }
         c.addView(crow)
         c.addView(text("vless · vmess · trojan · ss · JSON", 11f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
-        c.addView(chipV(ico("bolt", T("اسکن آی‌پی تمیز کلادفلر", "Cloudflare clean IP scan", "Cloudflare 优选 IP"), R1, 13f)) { cleanScan() }, LinearLayout.LayoutParams(-1, dp(46)).apply { topMargin = dp(8) })
         c.addView(secTitle("apps", T("سرورها", "Servers", "服务器")))
         val cr = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }
         cfgHead = drawer(false); cr.addView(cfgHead, LinearLayout.LayoutParams(0, -2, 1f))
@@ -778,7 +791,7 @@ class MainActivity : Activity() {
         b.removeAllViews()
         val all = Profiles.all(this)
         if (all.none { (it.kind == "WireGuard") == wg }) { b.addView(LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER_HORIZONTAL; background = outline(20); setPadding(dp(16), dp(20), dp(16), dp(20))
-            addView(badge(if (wg) "lock" else "shield", 48, R1, GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(al(R1, 34)); setStroke(dp(1), al(R1, 110)) }), LinearLayout.LayoutParams(dp(48), dp(48)))
+            addView(badge(if (wg) "wg" else "cfg", 48, R1, GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(al(R1, 34)); setStroke(dp(1), al(R1, 110)) }), LinearLayout.LayoutParams(dp(48), dp(48)))
             addView(text(T("هنوز چیزی وارد نکردی", "Nothing imported yet", "尚未导入"), 13f, GREY).apply { gravity = Gravity.CENTER; setPadding(0, dp(10), 0, 0) }) }, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) }); return }
         all.forEachIndexed { idx, p -> try {
             if ((p.kind == "WireGuard") != wg) return@forEachIndexed
@@ -1434,9 +1447,6 @@ class MainActivity : Activity() {
             val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
             v.visibility = if (on) View.VISIBLE else View.GONE
             if (on) v.text = speedLine() + "\n" + totalLine() }
-        listOf(wgChart to true, cfgChart to false).forEach { (v, wg) -> v ?: return@forEach
-            val on = ProxyVpnService.active != null && (ProxyVpnService.kind == "WireGuard") == wg
-            v.visibility = if (on) View.VISIBLE else View.GONE; if (on) v.invalidate() }
         if (DnsVpnService.active != null) paintInfo()
         try { val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
             if (DnsVpnService.active == null) nm.cancel(7); if (ProxyVpnService.active == null) nm.cancel(8) } catch (_: Throwable) {}
@@ -1444,7 +1454,7 @@ class MainActivity : Activity() {
         try {
             if (connectingSince > 0 && (isConnected() || ProxyVpnService.error != null || System.currentTimeMillis() - connectingSince > 15000)) connectingSince = 0
             if (::radar.isInitialized && !running && goState() != lastGoState) setGo(false)
-            spark?.let { sv -> val on = DnsVpnService.active != null; sv.visibility = if (on) View.VISIBLE else View.GONE; if (on) sv.invalidate() }
+            connUi()
             val pn = ProxyVpnService.active
             if (pn != lastProxyName) { val prev = lastProxyName; lastProxyName = pn; if (prev != null && pn != null) drawProfiles() }
             tickN++

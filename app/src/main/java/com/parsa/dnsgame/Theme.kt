@@ -26,7 +26,7 @@ object Theme {
         listOf("مشکی‌سبز", "Black green", "黑绿"), listOf("مشکی‌بنفش", "Black purple", "黑紫"), listOf("مشکی‌فیروزه‌ای", "Black cyan", "黑青"),
         listOf("قهوه‌ای", "Brown", "棕色"), listOf("شرابی", "Wine", "酒红"), listOf("یاسی", "Lilac", "淡紫"), listOf("زیتونی", "Olive", "橄榄"), listOf("هلویی", "Peach", "桃色"),
         listOf("غروب", "Sunset", "日落"), listOf("اقیانوس", "Ocean", "海洋"), listOf("نئون", "Neon", "霓虹"), listOf("کهکشان", "Galaxy", "银河"), listOf("آتش", "Fire", "火焰"),
-        listOf("گیم بوستر", "Game Booster", "游戏加速"),
+        listOf("اصلی", "Main", "默认"),
     )
     /** 12.2: only these show in the picker: 5 best single colors, then 5 two-color combo themes. */
     val VISIBLE = listOf(38, 0, 1, 22, 34, 35, 36, 37)
