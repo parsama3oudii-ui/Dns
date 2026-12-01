@@ -1711,8 +1711,10 @@ class MainActivity : Activity() {
             val r = Owner.load(this)
             ui.post {
                 wait?.dismiss()
-                if (r == null) { ownToast(ownErr("net")); return@post }
-                val ads = r.first; val sha = r.second
+                // 13.9: never fail to open: if GitHub can't be read, use this phone's copy (saving re-reads the sha itself)
+                val ads = r?.first ?: (try { org.json.JSONArray(getSharedPreferences("s", MODE_PRIVATE).getString("ads", "[]") ?: "[]") } catch (_: Throwable) { org.json.JSONArray() })
+                val sha = r?.second
+                try {
                 val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
                 val list = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
                 fun publish(arr: org.json.JSONArray, done: String) {
@@ -1731,11 +1733,20 @@ class MainActivity : Activity() {
                         val arr = org.json.JSONArray(ads.toString()); arr.optJSONObject(i)?.put("off", !off); publish(arr, T("ذخیره شد", "Saved", "已保存")) }.apply { textSize = 12f; background = raisedBg(10); setTextColor(FG) },
                         LinearLayout.LayoutParams(-2, dp(34)).apply { marginStart = dp(6) })
                     row.addView(btn(T("حذف", "Delete", "删除")) {
-                        val arr = org.json.JSONArray(); for (k in 0 until ads.length()) if (k != i) arr.put(ads.opt(k)); publish(arr, T("حذف شد", "Deleted", "已删除")) }.apply { textSize = 12f; background = raisedBg(10); setTextColor(BAD) },
+                        val arr = org.json.JSONArray(); for (k in 0 until ads.length()) if (k != i) arr.put(ads.opt(k))
+                        val gone = listOf(o.optString("image"), o.optString("video")).filter { it.isNotBlank() }
+                        Thread { gone.forEach { Owner.deleteMedia(this, it) } }.start()
+                        publish(arr, T("از گیت‌هاب حذف شد", "Deleted from GitHub", "已从 GitHub 删除")) }.apply { textSize = 12f; background = raisedBg(10); setTextColor(BAD) },
                         LinearLayout.LayoutParams(-2, dp(34)).apply { marginStart = dp(6) })
                     list.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
                 }
                 box.addView(list)
+                if (ads.length() > 0) box.addView(btn(T("حذف همهٔ تبلیغ‌ها از گیت‌هاب", "Delete all ads from GitHub", "从 GitHub 删除所有广告")) {
+                    UiKit.themedDialog(this, T("حذف همه", "Delete all", "全部删除"), T("همهٔ تبلیغ‌ها و عکس و ویدیوهاشون از گیت‌هاب پاک می‌شن. مطمئنی؟", "All ads and their photos and videos will be removed from GitHub. Sure?", "所有广告及其图片和视频都将从 GitHub 删除。确定吗？"), "lock", T("حذف همه", "Delete all", "全部删除"), {
+                        val gone = (0 until ads.length()).mapNotNull { ads.optJSONObject(it) }.flatMap { listOf(it.optString("image"), it.optString("video")) }.filter { it.isNotBlank() }
+                        Thread { gone.forEach { Owner.deleteMedia(this, it) } }.start()
+                        publish(org.json.JSONArray(), T("همه از گیت‌هاب حذف شدن", "All deleted from GitHub", "已全部从 GitHub 删除")) }, T("بستن", "Close", "关闭"), null)
+                }.apply { textSize = 12.5f; background = raisedBg(12); setTextColor(BAD) }, LinearLayout.LayoutParams(-1, dp(42)).apply { topMargin = dp(10) })
                 box.addView(cardTitle("upload", T("تبلیغ یا استوری جدید", "New ad or story", "新广告或快讯")).apply { setPadding(0, dp(18), 0, 0) })
                 val ti = ownField(T("عنوان", "Title", "标题"))
                 val tx = ownField(T("متن کوتاه", "Short text", "简短文字"), multi = true)
@@ -1755,7 +1766,7 @@ class MainActivity : Activity() {
                     fun putAd(field: String?, url: String?) { val arr = org.json.JSONArray()
                         arr.put(org.json.JSONObject().also { j -> if (t.isNotEmpty()) j.put("title", t); if (x.isNotEmpty()) j.put("text", x); if (field != null) j.put(field, url); if (l.isNotEmpty()) j.put("link", l) })
                         for (k in 0 until ads.length()) arr.put(ads.opt(k))
-                        publish(arr, T("منتشر شد؛ بقیه دفعهٔ بعد که برنامه رو باز کنن می‌بینن", "Published; others see it next time they open the app", "已发布；其他人下次打开应用时可见")) }
+                        publish(arr, T("منتشر شد؛ برای بقیه تا ۳۰ ثانیه دیگه نشون داده می‌شه", "Published; others see it within 30 seconds", "已发布；其他人 30 秒内可见")) }
                     when {
                         t.isEmpty() && x.isEmpty() && m == null && l.isEmpty() -> ownToast(T("حداقل یکی رو پر کن: عکس/ویدیو، لینک، عنوان یا متن", "Fill at least one: photo/video, link, title or text", "至少填写一项：图片/视频、链接、标题或文字"))
                         m == null -> putAd(null, null)
@@ -1776,6 +1787,7 @@ class MainActivity : Activity() {
                 val sc = ScrollView(this).apply { addView(box) }
                 sc.layoutParams = android.view.ViewGroup.LayoutParams(-1, (resources.displayMetrics.heightPixels * 0.6f).toInt())
                 h = UiKit.themedDialog(this, T("حالت مدیر", "Owner mode", "管理员模式"), null, "lock", T("قفل و بستن", "Lock and close", "锁定并关闭"), { Owner.lock() }, content = sc, onDismiss = { Owner.lock() })
+                } catch (_: Throwable) { ownToast(T("یه لحظه بعد دوباره باز کن", "Open it again in a moment", "请稍后再打开")) }
             }
         }.start()
     }

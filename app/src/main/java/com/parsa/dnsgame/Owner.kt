@@ -76,10 +76,26 @@ object Owner {
         }
     } catch (_: Throwable) { "net" }
 
+    /** 13.9: removes an uploaded photo/video (ads/...) from the repo. Best effort. */
+    fun deleteMedia(c: Context, url: String) { try {
+        val tok = token(c) ?: return
+        val pre = "https://raw.githubusercontent.com/parsama3oudii-ui/Dns/main/"
+        if (!url.startsWith(pre + "ads/")) return
+        val path = url.removePrefix(pre)
+        val (gc, gt) = call("GET", "$REPO/contents/$path?ref=main", tok)
+        if (gc != 200) return
+        val sha = JSONObject(gt).optString("sha", ""); if (sha.isBlank()) return
+        call("DELETE", "$REPO/contents/$path", tok, JSONObject().apply { put("message", "ads: remove media"); put("branch", "main"); put("sha", sha) }.toString())
+    } catch (_: Throwable) {} }
+
     /** Blocking. Current ads and the file sha (null sha when the file does not exist yet). */
-    fun load(c: Context): Pair<JSONArray, String?>? = try {
+    fun load(c: Context): Pair<JSONArray, String?>? {
+        for (i in 0 until 3) { load0(c)?.let { return it }; try { Thread.sleep(1200L) } catch (_: Throwable) {} }
+        return null
+    }
+    private fun load0(c: Context): Pair<JSONArray, String?>? = try {
         val tok = token(c) ?: throw IllegalStateException()
-        val (code, txt) = call("GET", "$REPO/contents/ads.json?ref=main", tok)
+        val (code, txt) = call("GET", "$REPO/contents/ads.json?ref=main&t=" + System.currentTimeMillis(), tok)
         when (code) {
             404 -> JSONArray() to null
             200 -> { val o = JSONObject(txt)

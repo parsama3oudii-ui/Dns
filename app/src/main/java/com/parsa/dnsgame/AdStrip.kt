@@ -39,6 +39,8 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
         /** 13.7: called after the owner publishes, so the strip shows the new ads right away. */
         @JvmStatic fun refreshNow() { val v = live?.get() ?: return; v.h.post { v.parse(v.context.getSharedPreferences("s", Context.MODE_PRIVATE).getString("ads", null))?.let { v.show(it) } } }
     }
+    /** 13.9: one fixed size for every card (ads, photos, videos, the Telegram card) so the slot never jumps. */
+    private val SIZE = 140
     private val h = Handler(Looper.getMainLooper())
     private var ads: List<Ad> = emptyList()
     private var idx = 0
@@ -54,16 +56,16 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
     private fun al(c: Int, a: Int) = Color.argb(a, Color.red(c), Color.green(c), Color.blue(c))
 
     init {
-        visibility = GONE
+        visibility = VISIBLE
         val box = LinearLayout(ctx).apply { orientation = LinearLayout.VERTICAL }
         pager.clipChildren = true
         pager.background = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(bg1, bg2)).apply { cornerRadius = dp(10).toFloat(); setStroke(dp(1), al(accent, 90)) }
         pager.clipToOutline = true
-        box.addView(pager, LinearLayout.LayoutParams(-1, dp(110)))
+        box.addView(pager, LinearLayout.LayoutParams(-1, dp(SIZE)))
         box.addView(dots, LinearLayout.LayoutParams(-1, dp(14)).apply { topMargin = dp(4) })
         addView(box, LayoutParams(-1, -2))
         val sp = context.getSharedPreferences("s", Context.MODE_PRIVATE)
-        parse(sp.getString("ads", null))?.let { show(it) }
+        show(parse(sp.getString("ads", null)) ?: emptyList())  // 13.9: always visible; Telegram card until ads load
         live = java.lang.ref.WeakReference(this)
         Thread {
             // 13.7: GitHub API first (always fresh); raw.githubusercontent can serve a copy up to ~5 min old
@@ -112,8 +114,14 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
     } catch (_: Throwable) { null }
 
     private var empty = false
+    private var shownOnce = false
     private fun show(list: List<Ad>) {
-        if (list == ads || (list.isEmpty() && empty)) return
+        try { show0(list) } catch (_: Throwable) { try { pager.removeAllViews(); cur = null; ads = emptyList(); empty = false; shownOnce = false; show0(emptyList()) } catch (_: Throwable) {} }
+        visibility = VISIBLE
+    }
+    private fun show0(list: List<Ad>) {
+        if (shownOnce && (list == ads || (list.isEmpty() && empty))) return
+        shownOnce = true
         ads = list; idx = 0
         h.removeCallbacks(tick)
         pager.removeAllViews(); cur = null
@@ -125,20 +133,21 @@ class AdStrip(ctx: Context, private val accent: Int, private val accent2: Int, p
                 arrayOf("برای خبرها و آپدیت‌ها عضو شو", "Join for news and updates", "加入获取新闻和更新")[l.coerceIn(0, 2)],
                 "", "https://t.me/DNS_parsa", Color.parseColor("#229ED9"))
             ads = listOf(tg); empty = true
-            pager.layoutParams = pager.layoutParams.apply { height = dp(64) }
+            pager.layoutParams = pager.layoutParams.apply { height = dp(SIZE) }
             cur = page(tg).also { pager.addView(it, LayoutParams(-1, -1)) }
             drawDots(); return
         }
         empty = false
         // photo/video-only ads get a taller card
-        pager.layoutParams = pager.layoutParams.apply { height = if (list.any { it.title.isBlank() && it.text.isBlank() }) dp(190) else dp(110) }
+        pager.layoutParams = pager.layoutParams.apply { height = dp(SIZE) }
         cur = page(list[0]).also { pager.addView(it, LayoutParams(-1, -1)) }
         drawDots()
         h.postDelayed(tick, delay())
     }
 
     /** 13.7: photo-only ad: the card takes the photo's own shape so the whole photo shows, never cropped. */
-    private fun fitTo(b: Bitmap) { try {
+    private fun fitTo(@Suppress("UNUSED_PARAMETER") b: Bitmap) { return }
+    private fun fitToOld(b: Bitmap) { try {
         if (b.width <= 0) return
         val w = pager.width.takeIf { it > 0 } ?: (resources.displayMetrics.widthPixels - dp(32))
         val nh = (w.toLong() * b.height / b.width).toInt().coerceIn(dp(110), dp(300))
